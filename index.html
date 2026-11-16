@@ -191,7 +191,7 @@
   .pick-grid span{ color:var(--muted); font-size:12.5px; }
   .sv-marker{ display:inline-block; transform:translate(-50%,-50%); background:#0ea5e9; color:#fff; border:2px solid #fff; border-radius:12px; padding:2px 8px; text-align:center; line-height:1.15; font:700 12px 'JetBrains Mono', monospace; box-shadow:0 1px 5px rgba(0,0,0,.55); white-space:nowrap; }
   .sv-elev{ display:block; font-size:14px; }
-  .sv-land{ display:block; font-size:10px; font-weight:600; opacity:.92; }
+  .sv-notetxt{ display:block; font-size:10px; font-weight:600; opacity:.95; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'Tajawal', sans-serif; }
 </style>
 </head>
 <body>
@@ -403,7 +403,7 @@
 <div class="panel" id="surveyView" style="display:none;">
   <div class="card">
     <h3 data-i18n="sn_title">📝 ملاحظات المسح</h3>
-    <p style="font-size:13px; color:var(--muted); line-height:1.8; margin:0 0 10px;" data-i18n="sn_hint">اضغط مطولاً على أي مكان في الخريطة لتسجيل ملاحظة مسح بإحداثياته ورقم الأرض والمنسوب. تُحفظ دائماً في حسابك وتقدر ترجع لها وقت الحاجة. على الخريطة: السطر العلوي في العلامة هو المنسوب والسفلي رقم الأرض.</p>
+    <p style="font-size:13px; color:var(--muted); line-height:1.8; margin:0 0 10px;" data-i18n="sn_hint">اضغط مطولاً على أي مكان في الخريطة لتسجيل ملاحظة مسح بإحداثياته ورقم الأرض والمنسوب. تُحفظ دائماً في حسابك وتقدر ترجع لها وقت الحاجة. على الخريطة: السطر العلوي في العلامة هو المنسوب (بخط كبير) والسفلي الملاحظة (بخط صغير).</p>
     <div style="font-size:13px; color:var(--muted);"><span data-i18n="sn_count">عدد الملاحظات:</span> <b id="svCount" class="mono" style="color:var(--text);">0</b></div>
     <button class="btn-small" id="btnSvExport" data-i18n="btn_export_survey" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); width:100%; margin-top:10px;">📊 تصدير ملاحظات المسح إلى Excel</button>
   </div>
@@ -640,7 +640,7 @@ const TRANSLATIONS = {
   confirm_delete_point: { ar:'حذف النقطة "%name%"؟', en:'Delete the point "%name%"?' },
   tab_survey: { ar:'📝 ملاحظات المسح', en:'📝 Survey Notes' },
   sn_title: { ar:'📝 ملاحظات المسح', en:'📝 Survey Notes' },
-  sn_hint: { ar:'اضغط مطولاً على أي مكان في الخريطة لتسجيل ملاحظة مسح بإحداثياته ورقم الأرض والمنسوب. تُحفظ دائماً في حسابك وتقدر ترجع لها وقت الحاجة. على الخريطة: السطر العلوي في العلامة هو المنسوب والسفلي رقم الأرض.', en:'Long-press anywhere on the map to record a survey note with its coordinates, land number and elevation. Notes are always saved in your account. On the map, the top line of each marker is the elevation and the bottom line is the land number.' },
+  sn_hint: { ar:'اضغط مطولاً على أي مكان في الخريطة لتسجيل ملاحظة مسح بإحداثياته ورقم الأرض والمنسوب. تُحفظ دائماً في حسابك وتقدر ترجع لها وقت الحاجة. على الخريطة: السطر العلوي في العلامة هو المنسوب (بخط كبير) والسفلي الملاحظة (بخط صغير).', en:'Long-press anywhere on the map to record a survey note with its coordinates, land number and elevation. Notes are always saved in your account. On the map, the top line of each marker is the elevation (large) and the bottom line is the note (small).' },
   sn_none: { ar:'لا توجد ملاحظات مسح بعد.', en:'No survey notes yet.' },
   sn_count: { ar:'عدد الملاحظات:', en:'Notes count:' },
   sn_dialog_new: { ar:'📝 ملاحظة مسح جديدة', en:'📝 New survey note' },
@@ -1927,9 +1927,6 @@ async function buildElevLayer(area){
   document.getElementById('elevGradientBar').style.background =
     'linear-gradient(90deg, rgb(59,130,246), rgb(45,212,191), rgb(240,180,41), rgb(239,68,68))';
 
-  if(elevLayer.getLayers().length > 0 && currentElevKey === area.key){
-    map.fitBounds(elevLayer.getBounds(), { padding: [30, 30] });
-  }
 }
 
 function onMapClickElev(ev){
@@ -2020,7 +2017,7 @@ async function switchView(view){
     if(viewS) viewS.style.display = 'block';
     svLayer.addTo(map);
     ELEVATION_AREAS.forEach(function(a){ ensureAreaData(a, true); }); // تحميل صامت لاقتراح المنسوب
-    svLoad().then(function(){ svFitAll(); });
+    svLoad(); // بدون تغيير موضع/زوم الخريطة — زر 🔎 يعرض كل الملاحظات عند الحاجة
   } else if(view === 'drawing'){
     currentElevKey = null;
     if(btnD) btnD.classList.add('active');
@@ -2314,7 +2311,7 @@ async function refreshSavedList(){
 }
 
 // ---- الرسم على الخريطة ----
-async function showDrawing(parsed, name, save){
+async function showDrawing(parsed, name, save, fit){
   const ents = parsed.ents;
   let tot = 0, ok = 0, sample = null;
   for(let i = 0; i < ents.length; i++){
@@ -2380,7 +2377,7 @@ async function showDrawing(parsed, name, save){
   drawSnap = buildSnapIndex(ents, 50);
   if(minLat <= maxLat){
     drawBounds = [[minLat, minLng], [maxLat, maxLng]];
-    map.fitBounds(drawBounds, { padding: [30, 30] });
+    if(fit !== false){ map.fitBounds(drawBounds, { padding: [30, 30] }); }
   }
   refreshDrawTexts();
 
@@ -2414,7 +2411,7 @@ async function openDrawingFile(file){
     setDrawStatus(tr('draw_parsing')); await drawTick();
     const parsed = parseDxfText(text);
     if(parsed.error){ setDrawStatus(tr(parsed.error === 'binary' ? 'draw_err_binary' : 'draw_err_empty'), true); }
-    else { await showDrawing(parsed, file.name, true); }
+    else { await showDrawing(parsed, file.name, true, true); }
   }catch(e){
     setDrawStatus(tr('draw_err_generic') + (e && e.message ? e.message : ''), true);
   }
@@ -2430,7 +2427,7 @@ async function openSavedDrawing(id, auto){
     const meta = metas.find(function(m){ return m.id === id; });
     const rec = await drawDbGet(id);
     if(!rec || !meta){ setDrawStatus(tr('draw_err_empty'), true); drawBusy = false; return; }
-    const okShown = await showDrawing({ ents: rec.ents, layers: rec.layers, unsupported: {} }, meta.name, false);
+    const okShown = await showDrawing({ ents: rec.ents, layers: rec.layers, unsupported: {} }, meta.name, false, !auto);
     if(okShown){
       try{ localStorage.setItem(DRAW_LAST_KEY, id); }catch(e){}
       if(auto) setDrawStatus(document.getElementById('drawStatus').textContent + ' ' + tr('draw_auto_opened'));
@@ -2706,6 +2703,7 @@ function openSurveyDialog(point, note){
   svEditingId = note ? note.id : null;
   svOpenedAt = Date.now();
   document.getElementById('svTitle').textContent = note ? tr('sn_dialog_edit') : tr('sn_dialog_new');
+  document.getElementById('btnSvDelete').style.display = note ? 'inline-block' : 'none';
   document.getElementById('svCoords').textContent = 'E ' + point.E.toFixed(3) + '   N ' + point.N.toFixed(3);
   const err = document.getElementById('svErr'); err.style.display = 'none'; err.textContent = '';
   svSetSug('svSugLand', ''); svSetSug('svSugElev', '');
@@ -2796,15 +2794,13 @@ function renderSurvey(){
     svLayer.clearLayers();
     surveyNotes.forEach(function(n){
       if(typeof n.lat !== 'number' || typeof n.lng !== 'number') return;
-      // السطر العلوي = المنسوب (الأهم)، والسفلي = رقم الأرض
+      // السطر العلوي = المنسوب بخط كبير، والسطر السفلي = الملاحظة بخط صغير
       const hasElev = n.elev !== null && n.elev !== undefined && n.elev !== '' && !isNaN(Number(n.elev));
-      const landTxt = n.land ? escapeHtml(String(n.land)) : '';
-      let inner;
-      if(hasElev){
-        inner = '<span class="sv-elev">' + parseFloat(Number(n.elev).toFixed(3)) + '</span>' + (landTxt ? '<span class="sv-land">' + landTxt + '</span>' : '');
-      } else {
-        inner = landTxt || '📝';
-      }
+      const noteShort = n.note ? (n.note.length > 28 ? n.note.slice(0, 28) + '…' : n.note) : '';
+      let inner = '';
+      if(hasElev) inner += '<span class="sv-elev">' + parseFloat(Number(n.elev).toFixed(3)) + '</span>';
+      if(noteShort) inner += '<span class="sv-notetxt">' + escapeHtml(noteShort) + '</span>';
+      if(!inner) inner = n.land ? escapeHtml(String(n.land)) : '📝';
       const m = L.marker([n.lat, n.lng], { icon: L.divIcon({ className: '', html: '<div class="sv-marker">' + inner + '</div>', iconSize: null }), keyboard: false });
       m.on('click', function(){ openSurveyDialog(svPointOf(n), n); });
       m.addTo(svLayer);
