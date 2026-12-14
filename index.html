@@ -220,6 +220,27 @@
   .leaflet-popup-content details.more > summary{ color:#555; border-top:1px dashed #bbb; margin-top:8px; }
   .help-list{ margin:0; padding:0 22px 0 0; line-height:2; font-size:15px; }
   [dir=ltr] .help-list{ padding:0 0 0 22px; }
+.pdRow{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+#pdfView [hidden]{display:none!important}
+#pdfView progress{width:100%;accent-color:#18b398}
+#pdfView button,#pdCheck button{padding:10px 12px;border-radius:11px;min-height:42px}
+#pdfView button:not(.btn-primary),#pdCheck button:not(.btn-primary){background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+#pdfView input,#pdCheck input,#pdCheck textarea{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);padding:10px;max-width:100%;min-width:0}
+#pdDay,#pdSearch,#pdCheck label,#pdAdd,#pdOk{flex:1;width:auto;min-width:110px}
+#pdCheck input,#pdCheck textarea{width:100%}
+#pdCheck{background:var(--surface);color:var(--text);width:min(96vw,585px);border:1px solid var(--border);border-radius:16px;max-height:90dvh;overflow:auto;padding:16px}
+#pdCheck::backdrop{background:#071224bd}
+#pdErrors,#pdWhy,#pdfView #pdClear{color:#e87a51;overflow-wrap:anywhere}
+#pdErrors{max-height:160px;overflow:auto}
+#pdCount{flex:1;font-size:13px}
+#pdfView small,.pdInfo small{opacity:.8;overflow-wrap:anywhere}
+.pdItem{padding:8px 0;border-top:1px solid var(--border)}
+#pdfView .pdItem button:first-child{flex:1;min-width:100px;text-align:start;background:none;border:0;overflow-wrap:anywhere;padding:3px}
+.pdCall{display:inline-block;color:white!important;background:#00765f;border-radius:9px;font:bold 13px Arial;padding:12px 9px;text-decoration:none}
+.pdInfo{line-height:1.65;font-size:14px;text-align:right;overflow-wrap:anywhere}
+.pdInfo .pdCall{margin:6px 0 6px 8px}
+.pdPin{display:grid;place-items:center}
+.pdPin span{background:#063e3d;color:#fff;border:2px solid white;border-radius:9px;padding:3px 8px;box-shadow:0 2px 6px #0006;font:bold 14px Arial;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -268,9 +289,32 @@
 </div>
 
 <div class="tabs" style="margin:12px 16px 0; flex-wrap:wrap;" id="viewTabs">
+  <button class="tab-btn" id="pdTab">معاملات PDF</button>
   <button class="tab-btn active" id="viewTabTransactions" data-i18n="tab_transactions">📋 المعاملات</button>
   <!-- تبويبات المناطق (مناسيب) تُضاف هنا تلقائياً من ELEVATION_AREAS عبر الجافاسكربت -->
 </div>
+
+<section class="panel" id="pdfView" dir="rtl" style="display:none">
+ <div class="card">
+  <div class="pdRow"><strong>معاملات اليوم</strong><input type="date" id="pdDay" aria-label="تاريخ العمل"></div>
+  <input hidden type="file" id="pdFiles" multiple accept=".pdf,application/pdf" style="display:none">
+  <div class="pdRow"><button id="pdAdd" class="btn-primary">＋ إضافة ملفات PDF</button><button id="pdStop" hidden>إيقاف</button></div>
+  <small>اختر ملفاً أو عدة ملفات. تتزامن بيانات القطع حسب يوم العمل مع حسابك، دون رفع ملفات PDF الأصلية.</small><div class="pdRow"><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small></div>
+  <progress hidden id="pdProgress"></progress><div role="status" id="pdStatus"></div>
+  <details id="pdErrors" hidden><summary>ملفات تحتاج مراجعة</summary><div></div></details>
+  <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في معاملات اليوم"><button id="pdFit">عرض النتائج</button></div>
+  <div class="pdRow"><b id="pdCount"></b><button id="pdClear">حذف يوم العمل</button></div>
+  <div id="pdList"></div>
+ </div>
+</section>
+<dialog dir="rtl" id="pdCheck">
+ <strong>مراجعة قراءة الصورة</strong><p>طابق رقم القطعة والهاتف والإحداثيات مع الصورة وصحّح أي اختلاف قبل الإضافة.</p>
+ <img alt="حقول المعاملة وجدول الإحداثيات" style="width:100%">
+ <div class="pdRow"><label>القطعة<input id="pdPlot"></label><label>الهاتف<input id="pdTel" type="tel"></label></div>
+ <label>كل سطر نقطة بالترتيب E,N<textarea id="pdCoords" rows="6" dir="ltr"></textarea></label>
+ <div id="pdWhy" role="alert"></div>
+ <div class="pdRow"><button id="pdOk" class="btn-primary">تأكيد وإضافة</button><button id="pdSkip">تخطّي</button></div>
+</dialog>
 
 <div class="panel" id="transactionsView">
 
@@ -1075,7 +1119,7 @@ if(auth){
       setTimeout(fixMapSize, 600);
     } else {
       currentUid = null;
-      updateUserLabel(null);
+      dailyPDF.reset(); updateUserLabel(null);
       if(typeof svReset === 'function') svReset();
       if(typeof lockAreas === 'function') lockAreas();
       document.getElementById('authOverlay').style.display = 'flex';
@@ -1094,6 +1138,364 @@ document.getElementById('btnLangAuth').addEventListener('click', function(){
   setLang(lang === 'ar' ? 'en' : 'ar');
 });
 // ====== نهاية قسم تسجيل الدخول والتخزين ======
+
+
+// Daily PDF records use a separate Firebase path.
+const dailyPDF=(()=>{
+const el=id=>document.getElementById('pd'+id), esc=escapeHtml;
+let layer, rows=[],shown=[], db, busy=false, stop=false, generation=0, sequence=0;
+const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Dubai'}).format(new Date());
+el('Day').value=day();
+const scope=()=>JSON.stringify([currentUid,el('Day').value]);
+async function records(mode,action){
+ if(!db)db=await new Promise((ok,fail)=>{
+   const req=indexedDB.open('dailyPlotsV1',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('plots',{keyPath:'key'}).createIndex('batch','batch');
+   req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);
+ });
+ return new Promise((ok,fail)=>{
+   const tx=db.transaction('plots',mode),req=action(tx.objectStore('plots'));
+   tx.oncomplete=()=>ok(req?.result);tx.onabort=()=>fail(tx.error);
+ });
+}
+function status(s){el('Status').textContent=s}
+function issue(s){
+ const box=el('Errors'); box.hidden=false;
+ const line=document.createElement('div');line.textContent=s;box.lastElementChild.append(line);
+}
+function clearReport(){status('');el('Errors').hidden=true;el('Errors').lastElementChild.replaceChildren()}
+function normal(s){return s.normalize('NFKC').replace(/[٠-٩۰-۹]/g,c=>c.charCodeAt(0)&15).replace(/٫/g,'.').trim()}
+function phone(s){
+ const n=normal(s).replace(/[\s()-]/g,'').replace(/^(?:\+|00)?971/,'0');
+ return /^05\d{8}$/.test(n)?n:'';
+}
+function valid(r){
+ if(!/^[0-9][\dA-Za-z\u0621-\u064a /-]{0,24}$/.test(r.plot))return 'تحقق من رقم القطعة';
+ if(r.points.length<3)return 'يلزم وجود ثلاث نقاط على الأقل';
+ for(const [e,n] of r.points){
+   if(!(e>100000&&e<900000&&n>2500000&&n<3000000))return 'إحداثيات غير مكتملة أو خارج النطاق';
+   if(Math.hypot(e-r.points[0][0],n-r.points[0][1])>5000)return 'تباعد غير معتاد بين النقاط';
+ }
+ const area=r.points.reduce((s,[e,n],i,a)=>{const [x,y]=a[(i+1)%a.length];return s+e*y-n*x},0);
+ return Math.abs(area)<1?'تحقق من حدود القطعة':'';
+}
+function parse(items){
+ const cells=items.filter(t=>t.str?.trim()).map(t=>({x:t.transform[4],y:t.transform[5],s:normal(t.str)}));
+ const at=re=>cells.find(c=>re.test(c.s));
+ if(!at(/Government Plot/i))return null;
+ function field(re){
+   const label=at(re);if(!label)return '';
+   return cells.filter(c=>c.x>label.x+75&&c.x<465&&Math.abs(c.y-label.y)<7).sort((a,b)=>b.y-a.y||a.x-b.x).map(c=>c.s).join(' ');
+ }
+ const head=at(/^E$/),north=at(/^N$/);
+ if(!head||!north)throw Error('جدول الإحداثيات غير واضح');
+ const pts=[];
+ for(const c of cells.filter(c=>c.y<head.y-4&&c.x>head.x-43&&c.x<head.x-13&&/^\d{1,3}$/.test(c.s)).sort((a,b)=>b.y-a.y)){
+   const row=cells.filter(t=>Math.abs(c.y-t.y)<4&&t.x>head.x-16&&t.x<north.x+23);
+   const pair=row.map(t=>t.s).join(' ').replace(/[,٬]/g,'').match(/\b\d{6,7}(?:\.\d+)?\b/g);
+   if(!pair&&!row.length)continue;
+   if(!pair||pair.length!==2||+c.s!==pts.length+1)throw Error('راجع صف النقطة '+c.s);
+   pts.push(pair.map(Number).sort((a,b)=>a-b));
+ }
+ const r={plot:field(/^Government Plot/i),owner:field(/^Owner Name/i),contractor:field(/^Contractor$/i),area:field(/^Area Name/i),tel:phone(field(/Coordinator Mobile/i)),points:pts};
+ const error=valid(r);if(error)throw Error(error);
+ return r;
+}
+function glyphs(data,x,y,w,h,blue=false){
+  let cols=[],out=[];
+  for(let i=4*x;i<4*(x+w);i++){
+    let col=[];
+    for(let j=4*y;j<4*(y+h);j++){
+      let k=(j*2380+i)*4;
+      if(blue?data[k+2]-data[k]>86:data[k+1]<138)col.push(j);
+    }
+    if(col.length)cols.push(col);
+    else if(cols.length){
+      const top=Math.min(...cols.flat()),height=Math.max(...cols.flat())-top+1;
+      if(height>=2 && cols.length>=2){
+        let bits=[];
+        for(let b=0;b<16;b++)for(let a=0;a<12;a++){
+          const c=cols[Math.floor((a+.5)*cols.length/12)];
+          bits.push(+c.includes(top+Math.floor((b+.5)*height/16)));
+        }
+        out.push({height,width:cols.length,bits});
+      }
+      cols=[];
+    }
+  }
+  return out;
+}
+function scanRows(data){
+  let rows=[glyphs(data,131,231,331,13,true),glyphs(data,131,430,331,13,true)];
+  for(let i=0;i<10;i++)for(let x of [383,443])rows.push(glyphs(data,x,490+i*20,55,12));
+  return rows;
+}
+
+
+const masks=[["000011110000001100001100011100001100011100000110011000000111111000000111111000000111111000000011111000000011111000000111111000000111011000000110011100000110011100001100001100001100000011110000","000001110000011111110000000011110000000011110000000011110000000011110000000011110000000011110000000011110000000011110000000011110000000011110000000011110000000011110000000011110000111111111111","000011100000011111111100011000011100000000001110100000001110000000001100000000001100000000011100000000011000000000000000000000100000000011000000000010000000001100000011011100000011111111111110","000111111000001111111100011000011110000000001110000000001100000000001000000000011000000111111100000000111110000000001111000000000111000000000111000000000111011000000110111100011100011111100000","000000001100000000011100000000111100000001001100000001001100000010001100000000001100001100001100001000001100010000001100111111111111111111111111000000001100000000001100000000001100000000001100","000011111111000111111110000100000000000000000000001111000000011111111000000111111100000000001110000000000111000000000111000000000111000000000011000000000110011000000100111000001000011111100000","000000001110000001100000000011100000000110000000001100000000011100000000011101111000011100011110111000001110111000000111111000000111011000000011011000000011011100000110001100000100000011110000","011111111111011111111110110000000010000000000100000000001100000000001100000000011100000000011000000000011000000000110000000000110000000000100000000000100000000001000000000011000000000011000000","000111111000011000000110111000000110111000000110111000000110011100001100001110011000000111111000000101111000011000011110011000001110111000000111111000000111111000000111011000000110000111111000","000011100000011100011100011000001100011000000110111000000110111000000111111000000111011100000111011100001111001111101110000000001110000000011100000000011100000000110000000011100000011110000000"],["000011110000001111111100011110011110011100001110011000000110011000000110111000000111111000000111111000000111111000000111011000000110011000000110011000000110011100001110001111111100000011110000","000000000011000000011111000001111111000011111111111111001111100000001111000000001111000000001111000000001111000000001111000000001111000000001111000000001111000000001111000000001111000000001111","000011110000001111111110011100001110011000000111011000000011000000000111000000000110000000001110000000011100000001110000000001100000000111000000011100000000011100000000111111111111111111111111","000011110000001111111100011100001110011000001110000000001110000000001110000000001110000001111000000001111110000000000111000000000011000000000011111000000111011100001110011111111110000011110000","000000001000000000011000000000111000000001111000000011001000000011001000000110001000000100001000011000001000011000001000111111111111111111111111000000001000000000001000000000001000000000001000","001111111110001111111110001100000000011100000000011100000000011001110000011111111000011111111110000000000110000000000111000000000011000000000011111000000110011000000110011111111100000111110000","000001111000000111111100011110001110011100000110011000000000011001111000011011111000111111111110111000000110111000000111011000000011011000000111011000000110011100000110001111111110000011111000","111111111111111111111111000000001110000000001110000000011100000000111000000000110000000001110000000001100000000011000000000011000000000011000000000111000000000110000000000110000000000110000000","000011110000011111111100011100001110011100001110011000000110011100001110011111111100001111111000011100001110110000000111110000000111110000000011111000000111111100001110011111111110000111110000","000111111000011111111100011110011110011000000110111000000110111000000111111000000111011000000111011111111111001111111111000111100111011000000110011000001110011100011110011111111100000111110000"]];
+function recognize(g,font){
+ if(g.height<7)return '.';
+ const scores=masks[font].map((s,i)=>[g.bits.reduce((sum,b,k)=>sum+(b!=s[k]),0),i]).sort((a,b)=>a[0]-b[0]);
+ return scores[0][0]>42||scores[1][0]-scores[0][0]<5?'?':String(scores[0][1]);
+}
+async function scan(page,token){
+ if(token!==generation)return;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.width=2380;canvas.height=3368;
+ const viewport=page.getViewport({scale:4});
+ if(Math.abs(viewport.width-2380)>5||Math.abs(viewport.height-3368)>5)throw Error('نموذج صورة غير مدعوم');
+ await page.render({canvasContext:ctx,viewport}).promise;
+ if(token!==generation)return;
+ const read=scanRows(ctx.getImageData(0,0,2380,3368).data).map((gs,i)=>gs.map(g=>recognize(g,+(i>=2))).join(''));
+ function cut(x,y,w,h,scale){
+   const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
+   c.getContext('2d').drawImage(canvas,x*4,y*4,w*4,h*4,0,0,c.width,c.height);
+   return c.toDataURL('image/png');
+ }
+ const r={ownerImg:cut(126,189,339,18,3),contractorImg:cut(126,348,339,17,3),area:'',owner:'',contractor:''};
+ const box=el('Check');box.querySelector('img').src=cut(120,183,445,509,2);
+ canvas.width=0;
+ el('Plot').value=read[0];el('Tel').value=read[1];el('Why').textContent='';
+ let lines=[];
+ for(let i=2;i<read.length;i+=2)if(read[i]||read[i+1])lines.push(read[i]+','+read[i+1]);
+ el('Coords').value=lines.join('\n');
+ return new Promise(resolve=>{
+  box.onclose=()=>{box.querySelector('img').removeAttribute('src');el('Ok').onclick=null;resolve(box.returnValue==='ok'?r:null)};
+  el('Skip').onclick=()=>box.close('skip');
+  el('Ok').onclick=()=>{
+    r.plot=normal(el('Plot').value);r.tel=phone(el('Tel').value);
+    r.points=normal(el('Coords').value).split(/\n+/).map(s=>s.trim().split(/[,،\s]+/).map(Number));
+    const msg=valid(r)||(!r.tel&&el('Tel').value?'تحقق من رقم الهاتف':'')||(r.points.some(p=>p.length!==2)?'اكتب إحداثيين في كل سطر':'');
+    if(msg){el('Why').textContent=msg;return}
+    box.close('ok');
+  };
+  box.querySelector('strong').textContent='مراجعة قراءة الصورة · '+(el('Progress').value+1)+' من '+el('Progress').max;box.returnValue='';box.showModal();box.scrollTop=0;
+ });
+}
+
+// Each certificate page has its own Firebase child. Pending local deletes
+// remain queued until the server confirms the PATCH.
+let syncing=false,again=false;
+function remoteId(r){return r.key.slice(r.batch.length+1).replace(':','_')}
+function deleted(r){return {key:r.key,batch:r.batch,dirty:crypto.randomUUID(),removed:true}}
+async function sync(){
+ if(!currentUid||!auth?.currentUser||!el('Day').value)return;
+ if(syncing||busy){again=true;return}
+ syncing=true;again=false;
+ const uid=currentUid,batch=scope(),date=el('Day').value,token=generation;
+ const active=()=>generation===token&&scope()===batch;
+ const message=s=>{if(active())el('State').textContent=s};
+ try{
+  message('جارٍ المزامنة…');
+  const jwt=await auth.currentUser.getIdToken();
+  const root=FIREBASE_URL+'/users/'+uid+'/dailyPlots/'+date+'.json?auth='+encodeURIComponent(jwt);
+  async function request(extra,body){
+   if(!active())throw Error();
+   const resp=await fetch(root+extra,{cache:'no-store',signal:AbortSignal.timeout(30000),...(body?{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+   if(!resp.ok)throw Error(String(resp.status));
+   return resp.status===204?null:resp.json();
+  }
+  const local=await records('readonly',s=>s.index('batch').getAll(batch));
+  const pending=local.filter(r=>r.dirty);
+  for(let i=0;i<pending.length;i+=60){
+   const chunk=pending.slice(i,i+60),patch={};
+   for(const r of chunk){
+    const {key,batch,dirty,...data}=r;
+    patch[remoteId(r)]=r.removed?null:data;
+   }
+   await request('&print=silent',patch);
+   await records('readwrite',s=>{
+    for(const r of chunk){
+     const q=s.get(r.key);
+     q.onsuccess=()=>{if(q.result?.dirty===r.dirty){
+      if(r.removed)s.delete(r.key);else s.put({...r,dirty:false});
+     }};
+    }
+   });
+  }
+  const index=await request('&shallow=true')||{};
+  const available=local.filter(r=>!r.removed);
+  const known=new Set(available.map(remoteId));
+  const changes=Object.keys(index).some(k=>!known.has(k));
+  const missing=available.filter(r=>!index[remoteId(r)]);
+  if(changes||missing.length){
+   const data=changes?await request('')||{}:null;
+   if(!active())return;
+   await records('readwrite',s=>{
+    for(const r of missing){
+     const q=s.get(r.key);
+     q.onsuccess=()=>{if(q.result&&!q.result.dirty&&!data?.[remoteId(r)])s.delete(r.key)};
+    }
+    for(const [id,v] of Object.entries(data||{})){
+     if(!/^[a-f0-9]{64}_\d+$/.test(id)||!Array.isArray(v?.points)||!v.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))continue;
+     const r={key:batch+':'+id.replace('_',':'),batch,points:v.points,plot:String(v.plot),owner:String(v.owner||''),contractor:String(v.contractor||''),tel:phone(String(v.tel||'')),area:String(v.area||''),file:String(v.file||'')};
+     if(valid(r))continue;
+     for(const f of ['ownerImg','contractorImg'])if(/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(v[f]))r[f]=v[f];
+     const q=s.get(r.key);
+     q.onsuccess=()=>{if(!q.result?.dirty)s.put(r)};
+    }
+   });
+   if(active())await refresh(false);
+  }
+  message('تمت المزامنة');
+ }catch(e){
+  message(['401','403'].includes(e.message)?'تعذّرت المزامنة. راجع صلاحية الحساب لمسار dailyPlots في Firebase.':'المزامنة معلّقة · ستتم إعادة المحاولة');
+ }finally{syncing=false;if(again&&!busy){again=false;sync()}}
+}
+el('Sync').onclick=sync;
+setInterval(()=>{if(currentView==='pdf'&&!document.hidden&&!busy&&!syncing)sync()},30000);
+window.addEventListener('online',()=>{if(currentView==='pdf')sync()});
+
+function details(r,center){
+ const field=(name,img)=>img?'<img style="display:block;width:100%" src="'+img+'" alt="الاسم من الشهادة">':esc(name||'غير مذكور');
+ return '<div class="pdInfo" dir="rtl"><b>قطعة '+esc(r.plot)+'</b> · '+esc(r.area||'')+
+ '<div>المالك · '+field(r.owner,r.ownerImg)+'</div><div>المقاول · '+field(r.contractor,r.contractorImg)+'</div>'+
+ (r.tel?'<a dir="ltr" class="pdCall" href="tel:'+r.tel+'">☎ '+r.tel+'</a>':'<div>الهاتف غير متوفر</div>')+
+ ' <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+center.lat+','+center.lng+'">الاتجاهات</a>'+
+ '<details><summary>'+r.points.length+' نقاط · UTM 40N</summary><div dir="ltr" style="max-height:82px;overflow:auto">'+r.points.map(p=>p.join(' , ')).join('<br>')+'</div></details><small>'+esc(r.file)+'</small></div>';
+}
+function fit(){
+ if(shown.length)map.fitBounds(shown.flatMap(x=>x.path),{padding:[35,35],maxZoom:19});
+}
+function draw(zoom=false){
+ if(currentView!=='pdf')return;
+ layer.clearLayers();map.closePopup();shown=[];
+ const q=normal(el('Search').value).toLowerCase(),list=el('List');
+ list.replaceChildren();
+ const groups=new Map();
+ const exact=q&&rows.some(r=>r.plot.toLowerCase()===q);
+ for(const r of rows.slice().sort((a,b)=>a.plot.localeCompare(b.plot,'en',{numeric:true}))){
+  if(exact&&r.plot.toLowerCase()!==q)continue;
+  if(![r.plot,r.contractor,r.owner,r.tel,r.area,r.file].join(' ').toLowerCase().includes(q))continue;
+  const k=JSON.stringify([r.plot,r.points]);
+  if(!groups.has(k))groups.set(k,[]);
+  groups.get(k).push(r);
+ }
+ for(const group of groups.values()){
+  const r=group[0],path=r.points.map(([x,y])=>utmToLatLng(x,y));
+  const polygon=L.polygon(path,{color:'#03695f',weight:3,fillColor:'#2dd4bf',fillOpacity:.36}).addTo(layer);
+  const center=polygon.getCenter();
+  const marker=L.marker(center,{title:r.plot,icon:L.divIcon({className:'pdPin',iconSize:[64,30],html:'<span>'+esc(r.plot)+'</span>'})}).addTo(layer);
+  const popup=()=>'<div style="max-height:235px;overflow:auto">'+group.map(x=>details(x,center)).join('<hr>')+'</div>';
+  marker.bindPopup(popup,{maxWidth:290,minWidth:220});polygon.bindPopup(popup,{maxWidth:290,minWidth:220});
+  shown.push({path,marker});
+  for(const item of group){
+    const line=document.createElement('div');line.className='pdRow pdItem';
+    line.innerHTML='<button><b>قطعة '+esc(item.plot)+'</b> '+esc(item.area)+'<br><small>'+esc(item.contractor||item.file)+'</small></button>'+
+    (item.tel?'<a class="pdCall" dir="ltr" href="tel:'+item.tel+'">☎ '+item.tel+'</a>':'')+'<button aria-label="حذف المعاملة">×</button>';
+    line.firstChild.onclick=()=>{map.fitBounds(path,{padding:[42,42],maxZoom:20,animate:false});marker.openPopup();document.getElementById('mapWrap').scrollIntoView({behavior:'smooth'})};
+    line.lastChild.disabled=busy;
+    line.lastChild.onclick=async()=>{
+      if(!busy&&await askConfirm('حذف معاملة القطعة '+item.plot+'؟')){
+        if(item.batch!==scope())return;await records('readwrite',s=>s.put(deleted(item)));rows=rows.filter(x=>x.key!==item.key);draw();sync();
+      }
+    };
+    list.append(line);
+  }
+ }
+ el('Count').textContent=groups.size+' قطعة · '+list.childElementCount+' من '+rows.length+' معاملة';
+ if(!groups.size)list.textContent=rows.length?'لا توجد نتائج':'اختر ملفات معاملات يوم العمل لعرضها على الخريطة.';
+ if(zoom)fit();
+}
+async function refresh(zoom=true){
+ const batch=scope(),seq=++sequence;if(zoom){rows=[];draw()}
+ try{
+  const result=await records('readonly',s=>s.index('batch').getAll(batch));
+  if(seq===sequence&&batch===scope()){rows=result.filter(r=>!r.removed);draw(zoom)}
+ }catch{status('تعذّر فتح التخزين المحلي. تأكّد من السماح بتخزين بيانات الموقع.')}
+}
+function lock(v){
+ busy=v;for(const id of ['Day','Add','Clear'])el(id).disabled=v;
+ el('Progress').hidden=el('Stop').hidden=!v;
+}
+async function ingest(files){
+ if(!files.length||busy||!currentUid)return;
+ if(!el('Day').value){status('اختر تاريخ العمل');return}
+ const token=generation,batch=scope();stop=false;lock(true);clearReport();el('Search').value='';
+ let added=0,skipped=0,failed=0;
+ let worker;const bar=el('Progress');bar.max=files.length;bar.value=0;
+ try{
+  status('تجهيز قارئ PDF…');
+  const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/legacy/build/';
+  const pdf=await import(base+'pdf.min.mjs');
+  pdf.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+  worker=new pdf.PDFWorker();await worker.promise;
+  const keys=new Set((await records('readonly',s=>s.index('batch').getAll(batch))).filter(r=>!r.removed).map(r=>r.key));
+  // Finish machine-readable pages before asking for image confirmation.
+  const jobs=files.map(file=>({file})),queued=new Set();
+  let reviewed=0;
+  for(const {file,reviewPage} of jobs){
+   if(stop||token!==generation)break;
+   let task;
+   try{
+    if(reviewPage){
+      if(!reviewed){await refresh(false);bar.max=queued.size;bar.value=0}
+      status('مراجعة صورة '+(++reviewed)+' من '+queued.size+' · '+file.name);
+    }else status('قراءة '+(bar.value+1)+' من '+files.length+' · '+file.name);
+    const data=new Uint8Array(await file.arrayBuffer());
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+    task=pdf.getDocument({data,worker,isEvalSupported:false});
+    const doc=await task.promise;
+    for(let i=reviewPage||1;i<=(reviewPage||doc.numPages)&&!stop&&token===generation;i++){
+     const key=batch+':'+hash+':'+i;
+     if(keys.has(key)){skipped++;continue}
+     let page;
+     try{
+      page=await doc.getPage(i);
+      const {items}=await page.getTextContent();
+      let r=parse(items);
+      if(!r){
+       if(items.filter(x=>x.str?.trim()).length>12)throw Error('تنسيق شهادة غير معروف');
+       if(!reviewPage){
+        if(queued.has(key)){skipped++;continue}
+        queued.add(key);jobs.push({file,reviewPage:i});continue;
+       }
+       r=await scan(page,token);
+      }
+      if(token!==generation)break;
+      if(!r){skipped++;issue(file.name+' · تم تخطي الصورة');continue}
+      Object.assign(r,{key,batch,file:file.name+(doc.numPages>1?' · ص '+i:'')});
+      await records('readwrite',s=>s.put({...r,dirty:crypto.randomUUID()}));keys.add(key);added++;
+      if(!r.tel||!(r.owner||r.ownerImg)||!(r.contractor||r.contractorImg))issue(r.file+' · بيانات تواصل ناقصة');
+     }catch(e){failed++;issue(file.name+' · ص '+i+' · '+e.message)}
+     finally{page?.cleanup()}
+    }
+   }catch(e){failed++;issue(file.name+' · '+(e.name==='PasswordException'?'ملف محمي':e.message))}
+   finally{await task?.destroy().catch(()=>{});bar.value++}
+   if(bar.value%50===0&&token===generation)await refresh(false);
+  }
+  if(token===generation)status((stop?'توقف الاستيراد · ':'')+'أُضيفت '+added+' · مكررة أو متخطاة '+skipped+' · تعذّرت قراءة '+failed);
+ }catch(e){status('تعذّر تجهيز الاستيراد. تحقق من الإنترنت والتخزين المحلي. '+e.message)}
+ finally{worker?.destroy();lock(false);if(token===generation){await refresh();sync();if(added&&currentView==="pdf")document.getElementById("mapWrap").scrollIntoView({behavior:"smooth"})}}
+}
+el('Tab').onclick=()=>switchView('pdf');
+el('Day').onchange=()=>{clearReport();el('State').textContent='';el('Search').value='';refresh().then(sync)};
+el('Add').onclick=()=>el('Files').click();
+el('Files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';ingest(files)};
+el('Stop').onclick=()=>stop=true;
+el('Fit').onclick=fit;
+let timer;el('Search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>draw(true),240)};
+el('Clear').onclick=async()=>{
+ const initial=scope();
+ if(!rows.length||busy||!await askConfirm('حذف كل معاملات PDF ليوم '+el('Day').value+' من حسابك وكل الأجهزة المتزامنة؟'))return;
+ if(initial!==scope())return;const old=rows;
+ await records('readwrite',s=>{for(const r of old)s.put(deleted(r))});
+ clearReport();await refresh();sync();
+};
+function view(on){
+ document.getElementById('pdfView').style.display=on?'block':'none';
+ el('Tab').classList.toggle('active',on);
+ if(on){if(!layer)layer=L.layerGroup();layer.addTo(map);refresh().then(sync)}
+ else if(layer)map.removeLayer(layer);
+}
+function reset(){
+ generation++;sequence++;stop=true;rows=[];shown=[];layer?.clearLayers();el('Check').close('skip');
+ el('Day').value=day();el('Search').value='';el('List').replaceChildren();el('State').textContent='';clearReport();
+ if(currentView==='pdf')switchView('transactions');
+}
+return {view,fit,reset};
+})();
+
 
 function initMap(){
   document.getElementById('map').innerHTML = ''; // إزالة نص التحميل قبل تهيئة الخريطة
@@ -1471,7 +1873,7 @@ function renderAll(fitView){
     }).addTo(linesLayer);
   });
 
-  if(bounds.length > 0 && fitView){
+  if(currentView==='transactions' && bounds.length > 0 && fitView){
     map.fitBounds(bounds, { padding: [30,30], maxZoom: 16 });
   }
 
@@ -1948,6 +2350,7 @@ document.getElementById('btnResetNorth').addEventListener('click', function(){
 });
 
 document.getElementById('btnZoomExtent').addEventListener('click', function(){
+  if(currentView==='pdf'){dailyPDF.fit();return}
   if(currentView === 'survey'){ svFitAll(); return; }
   if(currentView === 'drawing'){
     if(drawBounds){ map.fitBounds(drawBounds, { padding: [30, 30] }); } else { showMapWarning(tr('draw_none_loaded')); }
@@ -2223,6 +2626,8 @@ async function switchView(view){
   map.closePopup();
   if(btnNearestEl) btnNearestEl.style.display = (view === 'transactions') ? 'flex' : 'none';
 
+  dailyPDF.view(view==='pdf');
+  if(view==='pdf'){currentElevKey=null;return}
   if(view === 'transactions'){
     currentElevKey = null;
     btnT.classList.add('active');
@@ -3161,7 +3566,7 @@ let mapExpanded = false;
 document.getElementById('btnToggleMap').addEventListener('click', function(){
   mapExpanded = !mapExpanded;
   const mapEl = document.getElementById('map');
-  const panelEl = document.querySelector('.panel');
+  const panelEl = document.getElementById('transactionsView');
 
   if(mapExpanded){
     mapEl.classList.add('expanded');
