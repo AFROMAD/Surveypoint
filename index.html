@@ -232,6 +232,7 @@
 #pdCheck::backdrop{background:#071224bd}
 #pdErrors,#pdWhy,#pdfView #pdClear{color:#e87a51;overflow-wrap:anywhere}
 #pdErrors{max-height:160px;overflow:auto}
+#pdExport:disabled{opacity:.48;cursor:default}
 #pdCount{flex:1;font-size:13px}
 #pdfView small,.pdInfo small{opacity:.8;overflow-wrap:anywhere}
 .pdItem{padding:8px 0;border-top:1px solid var(--border)}
@@ -302,6 +303,8 @@
   <small>اختر ملفاً أو عدة ملفات. تتزامن بيانات القطع حسب يوم العمل مع حسابك، دون رفع ملفات PDF الأصلية.</small><div class="pdRow"><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small></div>
   <progress hidden id="pdProgress"></progress><div role="status" id="pdStatus"></div>
   <details id="pdErrors" hidden><summary>ملفات تحتاج مراجعة</summary><div></div></details>
+  <button id="pdExport" class="btn-primary" disabled style="width:100%;margin:10px 0 4px">تصدير كل إحداثيات اليوم · TXT</button>
+  <small id="pdExportInfo" role="status" style="display:block;overflow-wrap:anywhere"></small>
   <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في معاملات اليوم"><button id="pdFit">عرض النتائج</button></div>
   <div class="pdRow"><b id="pdCount"></b><button id="pdClear">حذف يوم العمل</button></div>
   <div id="pdList"></div>
@@ -1281,7 +1284,7 @@ function deleted(r){return {key:r.key,batch:r.batch,dirty:crypto.randomUUID(),re
 async function sync(){
  if(!currentUid||!auth?.currentUser||!el('Day').value)return;
  if(syncing||busy){again=true;return}
- syncing=true;again=false;
+ syncing=true;again=false;updateExport();
  const uid=currentUid,batch=scope(),date=el('Day').value,token=generation;
  const active=()=>generation===token&&scope()===batch;
  const message=s=>{if(active())el('State').textContent=s};
@@ -1340,7 +1343,7 @@ async function sync(){
   message('تمت المزامنة');
  }catch(e){
   message(['401','403'].includes(e.message)?'تعذّرت المزامنة. راجع صلاحية الحساب لمسار dailyPlots في Firebase.':'المزامنة معلّقة · ستتم إعادة المحاولة');
- }finally{syncing=false;if(again&&!busy){again=false;sync()}}
+ }finally{syncing=false;updateExport();if(again&&!busy){again=false;sync()}}
 }
 el('Sync').onclick=sync;
 setInterval(()=>{if(currentView==='pdf'&&!document.hidden&&!busy&&!syncing)sync()},30000);
@@ -1357,7 +1360,47 @@ function details(r,center){
 function fit(){
  if(shown.length)map.fitBounds(shown.flatMap(x=>x.path),{padding:[35,35],maxZoom:19});
 }
+// Export the entire selected workday in the original UTM grid, in table order.
+function gpsText(records){
+ const plots=new Map(),lines=[];
+ const format=n=>{
+  const [whole,frac='']=String(n).split('.');
+  return whole+'.'+frac.padEnd(3,'0');
+ };
+ for(const r of records.slice().sort((a,b)=>a.plot.localeCompare(b.plot,'en',{numeric:true}))){
+  if(valid(r)||!r.points.every(p=>p.length===2&&p.every(Number.isFinite)))
+    throw Error('راجع إحداثيات القطعة '+r.plot+' قبل التصدير.');
+  const signature=JSON.stringify(r.points);
+  if(plots.has(r.plot)){
+   if(plots.get(r.plot)!==signature)
+     throw Error('توقّف التصدير لأن القطعة '+r.plot+' لها جدولان مختلفان. راجع المعاملتين لتجنّب تكرار أسماء النقاط بإحداثيات مختلفة.');
+   continue;
+  }
+  plots.set(r.plot,signature);
+  r.points.forEach(([e,n],i)=>lines.push(r.plot+'.'+(i+1)+','+format(e)+','+format(n)));
+ }
+ return {text:lines.join('\r\n')+'\r\n',count:lines.length,plots:plots.size};
+}
+function updateExport(){
+ el('Export').disabled=busy||syncing||!rows.length;
+}
+el('Export').onclick=()=>{
+ if(busy||syncing||!rows.length||rows.some(r=>r.batch!==scope()))return;
+ const feedback=el('ExportInfo');
+ try{
+  const result=gpsText(rows);
+  const url=URL.createObjectURL(new Blob([result.text],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;a.download='Plots_'+el('Day').value+'.txt';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  feedback.textContent='تم تجهيز '+result.count+' نقطة من '+result.plots+' قطعة · '+a.download;
+ }catch(error){feedback.textContent=error.message}
+};
+
+
 function draw(zoom=false){
+ updateExport();
  if(currentView!=='pdf')return;
  layer.clearLayers();map.closePopup();shown=[];
  const q=normal(el('Search').value).toLowerCase(),list=el('List');
@@ -1387,7 +1430,7 @@ function draw(zoom=false){
     line.lastChild.disabled=busy;
     line.lastChild.onclick=async()=>{
       if(!busy&&await askConfirm('حذف معاملة القطعة '+item.plot+'؟')){
-        if(item.batch!==scope())return;await records('readwrite',s=>s.put(deleted(item)));rows=rows.filter(x=>x.key!==item.key);draw();sync();
+        if(item.batch!==scope())return;await records('readwrite',s=>s.put(deleted(item)));el('ExportInfo').textContent='';rows=rows.filter(x=>x.key!==item.key);draw();sync();
       }
     };
     list.append(line);
@@ -1398,6 +1441,7 @@ function draw(zoom=false){
  if(zoom)fit();
 }
 async function refresh(zoom=true){
+ el('ExportInfo').textContent='';
  const batch=scope(),seq=++sequence;if(zoom){rows=[];draw()}
  try{
   const result=await records('readonly',s=>s.index('batch').getAll(batch));
@@ -1405,7 +1449,7 @@ async function refresh(zoom=true){
  }catch{status('تعذّر فتح التخزين المحلي. تأكّد من السماح بتخزين بيانات الموقع.')}
 }
 function lock(v){
- busy=v;for(const id of ['Day','Add','Clear'])el(id).disabled=v;
+ busy=v;updateExport();for(const id of ['Day','Add','Clear'])el(id).disabled=v;
  el('Progress').hidden=el('Stop').hidden=!v;
 }
 async function ingest(files){
