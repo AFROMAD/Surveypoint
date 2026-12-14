@@ -589,6 +589,27 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #plotMini.revealDetails .pcMore{max-height:clamp(82px,15dvh,168px);overflow:auto}
 
 
+#plotMini button[data-original]{display:inline-flex;gap:6px;padding:5px 10px;min-height:32px;margin:0 0 4px;color:#005896;background:#e7f3ff;border:1px solid #b4d5ee;font-size:13px}
+#plotMini button[data-original]::before{content:'PDF';font:700 10px 'Segoe UI',sans-serif;background:#b52536;color:#fff;border-radius:3px;padding:2px 4px}
+#originalPDF{padding:0;width:min(960px,97vw);margin:auto;max-width:98vw;max-height:94dvh;border:0;border-radius:12px;color:var(--text);background:white;overflow:hidden;box-shadow:0 12px 54px #031a3077}
+#originalPDF[open]{display:flex;flex-direction:column}
+#originalPDF::backdrop{background:#061a30bc}
+#originalPDF [hidden]{display:none!important}
+.originalHead,#originalTools{display:flex;align-items:center;gap:6px;padding:8px 12px;flex-shrink:0}
+.originalHead{background:var(--navy);color:white;justify-content:space-between}
+#originalTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#originalTools{direction:ltr;flex-wrap:wrap;justify-content:center;border-bottom:1px solid var(--border)}
+#originalPDF button:not(.btn-primary),#originalDownload{background:#e9f3fb;color:#064974;min-width:34px;min-height:34px;text-align:center;padding:4px 8px;font:600 19px "Segoe UI",sans-serif;border-radius:6px}
+#originalPDF #originalClose{color:white;background:#ffffff20}
+#originalPDF button:disabled{opacity:.4}
+#originalPage{font:600 13px "Segoe UI",sans-serif;margin:0 2px}
+#originalDownload{font-weight:700;font-family:inherit;font-size:14px;line-height:26px;text-decoration:none}
+#originalMsg:not(:empty),#originalAttach{padding:12px 16px;font-size:14px;overflow-wrap:anywhere}
+#originalAttach{max-width:350px;margin:auto}
+#originalScroll{background:#dce6ef;overflow:auto;overscroll-behavior:contain;direction:ltr;min-height:0;height:calc(92dvh - 110px)}
+#originalCanvas{display:block;margin:0 auto;background:white}
+
+
 </style>
 </head>
 <body>
@@ -644,6 +665,19 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
   <button id="btnResetNorth" style="display:none;" class="map-fab" data-i18n="fab_north" data-i18n-title="north_title" title="إعادة توجيه الشمال">الشمال</button>
   <button id="btnZoomExtent" class="map-fab" data-i18n="fab_extent" data-i18n-title="extent_title" title="عرض كل النقاط">عرض الكل</button>
 </div>
+
+<dialog id="originalPDF" dir="rtl" aria-labelledby="originalTitle">
+ <div class="originalHead"><strong id="originalTitle"></strong><button type="button" id="originalClose" aria-label="إغلاق">×</button></div>
+ <div id="originalTools" hidden>
+  <button id="originalPrev" aria-label="الصفحة السابقة">‹</button><span id="originalPage" dir="ltr"></span><button id="originalNext" aria-label="الصفحة التالية">›</button>
+  <button id="originalMinus" aria-label="تصغير">−</button><button id="originalPlus" aria-label="تكبير">+</button>
+  <a id="originalDownload" download>تنزيل</a>
+ </div>
+ <div id="originalMsg" role="status"></div>
+ <div id="originalAttach" hidden><button id="originalPick" class="btn-primary">اختيار الملف الأصلي</button><input type="file" id="originalInput" accept="application/pdf,.pdf" hidden></div>
+ <div id="originalScroll" hidden><canvas id="originalCanvas"></canvas></div>
+</dialog>
+
 
 <dialog dir="rtl" id="pdCheck">
  <strong>مراجعة قراءة الصورة</strong><p>طابق رقم القطعة والهاتف والإحداثيات مع الصورة وصحّح أي اختلاف قبل الإضافة.</p>
@@ -1639,6 +1673,144 @@ async function records(mode,action){
    tx.oncomplete=()=>ok(req?.result);tx.onabort=()=>fail(tx.error);
  });
 }
+// A source is shared by all pages of one file in a workday. It never enters the Firebase payload.
+const pdfBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/legacy/build/';
+async function reader(){
+ const pdf=await import(pdfBase+'pdf.min.mjs');
+ pdf.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
+ return pdf;
+}
+async function digestPDF(bytes){
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+const fileKey=r=>r.key.slice(0,r.key.lastIndexOf(':'));
+let originalDB;
+async function originals(mode,action){
+ if(!originalDB)originalDB=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open('surveyPointOriginals',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('pdf',{keyPath:'key'}).createIndex('batch','batch');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>resolve(req.result);
+ });
+ return new Promise((resolve,reject)=>{
+  const tx=originalDB.transaction('pdf',mode);
+  const request=action(tx.objectStore('pdf'));
+  tx.oncomplete=()=>resolve(request?.result);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
+async function pruneOriginals(batch){
+ try{
+  const keys=await originals('readonly',s=>s.index('batch').getAllKeys(batch));
+  if(!keys.length)return;
+  const live=new Set((await records('readonly',s=>s.index('batch').getAll(batch))).filter(r=>!r.removed).map(fileKey));
+  await originals('readwrite',s=>{for(const k of keys)if(!live.has(k))s.delete(k)});
+ }catch{issue('تعذّر تنظيف نسخ PDF المحلية.')}
+}
+const viewer=(()=>{
+ const get=id=>document.getElementById('original'+id);
+ const box=document.getElementById('originalPDF'),canvas=get('Canvas'),scroll=get('Scroll'),input=get('Input');
+ let session=null;
+ function release(){
+  const old=session;session=null;
+  old?.paint?.cancel();old?.task?.destroy().catch(()=>{});
+  if(old?.url)URL.revokeObjectURL(old.url);
+  get('Download').removeAttribute('href');
+  canvas.width=canvas.height=0;scroll.hidden=true;get('Tools').hidden=true;get('Attach').hidden=true;
+  get('Title').textContent=get('Msg').textContent=get('Page').textContent=input.value='';
+ }
+ function close(){if(box.open)box.close();release()}
+ box.onclose=()=>{if(!box.open)release()};
+ get('Close').onclick=close;
+ async function paint(s){
+  if(session!==s||!s.doc)return;
+  const serial=++s.serial;
+  s.paint?.cancel();
+  const active=()=>session===s&&s.serial===serial;
+  get('Prev').disabled=s.page===1;get('Next').disabled=s.page===s.doc.numPages;
+  get('Minus').disabled=s.zoom<=1;get('Plus').disabled=s.zoom>=4;
+  get('Page').textContent=s.page+' / '+s.doc.numPages;
+  try{
+   const page=await s.doc.getPage(s.page);
+   if(!active())return;
+   const size=page.getViewport({scale:1});
+   const display=Math.max(1,scroll.clientWidth)*s.zoom;
+   const scale=Math.min(display*Math.min(devicePixelRatio||1,2)/size.width,Math.sqrt(9000000/(size.width*size.height)));
+   const viewport=page.getViewport({scale});
+   const buffer=document.createElement('canvas');
+   buffer.width=Math.ceil(viewport.width);buffer.height=Math.ceil(viewport.height);
+   s.paint=page.render({canvasContext:buffer.getContext('2d'),viewport});
+   await s.paint.promise;
+   if(!active())return;
+   canvas.width=buffer.width;canvas.height=buffer.height;canvas.style.width=display+'px';
+   canvas.getContext('2d').drawImage(buffer,0,0);
+   if(s.last!==s.page){scroll.scrollTo(0,0);s.last=s.page}
+   s.paint=null;page.cleanup();
+  }catch(e){if(active())get('Msg').textContent='تعذّر عرض الصفحة. استخدم زر تنزيل لفتح الأصل على جهازك.'}
+ }
+ async function show(s,file){
+  if(session!==s)return;
+  get('Attach').hidden=true;
+  get('Download').href=s.url=URL.createObjectURL(file.blob);
+  get('Download').download=file.name;
+  get('Tools').hidden=false;
+  for(const id of ['Prev','Next','Minus','Plus'])get(id).disabled=true;
+  get('Msg').textContent='جارٍ فتح الملف…';
+  try{
+   const pdf=await reader(),bytes=new Uint8Array(await file.blob.arrayBuffer());
+   if(session!==s)return;
+   s.task=pdf.getDocument({data:bytes,isEvalSupported:false});
+   const doc=await s.task.promise;
+   if(session!==s)return;
+   s.doc=doc;s.page=Math.min(doc.numPages,Math.max(1,s.page));
+   scroll.hidden=false;
+   get('Msg').textContent=s.warning||'';
+   await paint(s);
+  }catch{if(session===s)get('Msg').textContent='تعذّرت المعاينة. يمكنك تنزيل الملف الأصلي وفتحه على جهازك.'}
+ }
+ async function open(r){
+  if(r.batch!==scope()||r.members)return;
+  release();
+  const s=session={r,page:Number(r.key.split(':').pop())||1,zoom:1,serial:0};
+  get('Title').textContent='ملف القطعة '+r.plot+' · '+r.file;
+  get('Msg').textContent='جارٍ البحث عن النسخة المحلية…';
+  box.showModal();
+  const file=await originals('readonly',db=>db.get(fileKey(r))).catch(()=>null);
+  if(session!==s)return;
+  if(file)return show(s,file);
+  get('Msg').textContent='الأصل غير محفوظ في هذا المتصفح. اختر ملف المعاملة الأصلي لربطه وعرضه. سنتحقق من تطابقه أولاً.';
+  get('Attach').hidden=false;
+ }
+ get('Pick').onclick=()=>input.click();
+ input.onchange=async()=>{
+  const s=session,file=input.files[0];input.value='';
+  if(!s||!file)return;
+  get('Pick').disabled=true;
+  try{
+   const bytes=await file.arrayBuffer(),hash=await digestPDF(bytes);
+   if(session!==s)return;
+   if(fileKey(s.r)!==s.r.batch+':'+hash){get('Msg').textContent='الملف لا يطابق أصل هذه المعاملة. اختر النسخة الأصلية نفسها.';return}
+   const blob=new Blob([bytes],{type:'application/pdf'});
+   try{await originals('readwrite',db=>db.put({key:fileKey(s.r),batch:s.r.batch,blob,name:file.name}))}
+   catch{s.warning='تم فتح الملف مؤقتاً. تعذّر حفظه في المتصفح.'}
+   await show(s,{blob,name:file.name});
+  }catch{if(session===s)get('Msg').textContent='تعذّرت قراءة الملف. اختره مرة أخرى.'}
+  finally{get('Pick').disabled=false}
+ };
+ for(const [id,step] of [['Prev',-1],['Next',1],['Minus',-.5],['Plus',.5]]){
+  get(id).onclick=()=>{
+   const s=session;if(!s?.doc)return;
+   if(Math.abs(step)===1){s.page+=step;s.zoom=1;canvas.width=0}
+   else s.zoom+=step;
+   paint(s);
+  };
+ }
+ let timer;
+ window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(session?.doc)paint(session)},180)});
+ return {open,close};
+})();
+
+
 function status(s){el('Status').textContent=s}
 function issue(s){
  const box=el('Errors'); box.hidden=false;
@@ -1828,6 +2000,7 @@ async function sync(){
      q.onsuccess=()=>{if(!q.result?.dirty)s.put(r)};
     }
    });
+   if(missing.length)await pruneOriginals(batch);
    if(active())await refresh(false);
   }
   message('تمت المزامنة');
@@ -1878,7 +2051,7 @@ async function editPDF(item,change){
 }
 async function removePDF(item){
  if(busy||!await askConfirm('حذف معاملة PDF للقطعة '+item.plot+'؟')||item.batch!==scope())return;
- await records('readwrite',s=>s.put(deleted(item)));await refresh(false);sync();
+ await records('readwrite',s=>s.put(deleted(item)));await pruneOriginals(item.batch);await refresh(false);sync();
 }
 function focusPlot(group,item,center,path,reveal=false){
  closePlot();map.closePopup();mapLabels.dismiss();
@@ -1893,12 +2066,13 @@ function focusPlot(group,item,center,path,reveal=false){
  '<div class="pcActions"><button class="pdToggle" aria-pressed="'+!!r.done+'">'+(r.done?tr('btn_undo'):tr('btn_finish'))+'</button>'+
  '<a target="_blank" rel="noopener" href="'+nav+'">'+(ar?'ذهاب':'Go')+'</a><button data-share>'+(ar?'مشاركة':'Share')+'</button>'+
  '<button data-more aria-expanded="false">'+(ar?'التفاصيل':'Details')+'</button></div>'+
- '<div class="pcMore" hidden>'+(r.members?'':'<div>'+(ar?'المالك':'Owner')+' · '+field(r.owner,r.ownerImg)+'</div><div>'+(ar?'المقاول':'Contractor')+' · '+field(r.contractor,r.contractorImg)+'</div>')+
+ '<div class="pcMore" hidden>'+(r.members?'':'<button type="button" data-original>'+(ar?'عرض الأصل':'View original')+'</button><div>'+(ar?'المالك':'Owner')+' · '+field(r.owner,r.ownerImg)+'</div><div>'+(ar?'المقاول':'Contractor')+' · '+field(r.contractor,r.contractorImg)+'</div>')+
  '<small>'+esc([r.area,r.file].filter(Boolean).join(' · '))+'</small><div>'+esc(r.notes||'')+'</div>'+
  '<div class="pcActions"><button data-note>'+(ar?'ملاحظة':'Notes')+'</button><button data-stage>'+(ar?'المرحلة ':'Stage ')+(r.stage||'—')+'</button><button data-remove>'+(ar?'حذف':'Delete')+'</button></div>'+
  '<details><summary>'+r.points.length+' '+(ar?'نقاط':'points')+'</summary><div dir="ltr">'+r.points.map((p,j)=>'<div class="oneCorner"><b>'+esc(String(r.labels?.[j]??j+1))+'</b> '+p.join(' , ')+(r.members?'<div data-corner="'+j+'"></div>':'')+'</div>').join('')+'</div></details></div>';
  const find=s=>mini.querySelector(s);
  find('[data-close]').onclick=closePlot;
+ if(!r.members)find('[data-original]').onclick=()=>viewer.open(r);
  if(group.length>1)find('[data-next]').onclick=()=>focusPlot(group,group[(i+1)%group.length],center,path,reveal);
  find('[data-share]').onclick=()=>shareLocation({name:r.plot,lat:center.lat,lng:center.lng});
  find('[data-more]').onclick=ev=>{const more=find('.pcMore');more.hidden=!more.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!more.hidden))};
@@ -2057,9 +2231,8 @@ async function ingest(files){
  let worker;const bar=el('Progress');bar.max=files.length;bar.value=0;
  try{
   status('تجهيز قارئ PDF…');
-  const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/legacy/build/';
-  const pdf=await import(base+'pdf.min.mjs');
-  pdf.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+  const pdf=await reader();
+  const savedFiles=new Set();
   worker=new pdf.PDFWorker();await worker.promise;
   const keys=new Set((await records('readonly',s=>s.index('batch').getAll(batch))).filter(r=>!r.removed).map(r=>r.key));
   // Finish machine-readable pages before asking for image confirmation.
@@ -2074,12 +2247,20 @@ async function ingest(files){
       status('مراجعة صورة '+(++reviewed)+' من '+queued.size+' · '+file.name);
     }else status('قراءة '+(bar.value+1)+' من '+files.length+' · '+file.name);
     const data=new Uint8Array(await file.arrayBuffer());
-    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+    const hash=await digestPDF(data);
+    const originalKey=batch+':'+hash;
+    const blob=savedFiles.has(hash)?null:new Blob([data],{type:'application/pdf'});
+    async function keepFile(){
+     if(savedFiles.has(hash)||token!==generation)return;
+     savedFiles.add(hash);
+     try{await originals('readwrite',s=>s.put({key:originalKey,batch,blob,name:file.name}))}
+     catch{issue(file.name+' · تعذّر حفظ الأصل في المتصفح. يمكنك ربطه من التفاصيل.')}
+    }
     task=pdf.getDocument({data,worker,isEvalSupported:false});
     const doc=await task.promise;
     for(let i=reviewPage||1;i<=(reviewPage||doc.numPages)&&!stop&&token===generation;i++){
      const key=batch+':'+hash+':'+i;
-     if(keys.has(key)){skipped++;continue}
+     if(keys.has(key)){await keepFile();skipped++;continue}
      let page;
      try{
       page=await doc.getPage(i);
@@ -2096,7 +2277,7 @@ async function ingest(files){
       if(token!==generation)break;
       if(!r){skipped++;issue(file.name+' · تم تخطي الصورة');continue}
       Object.assign(r,{key,batch,file:file.name+(doc.numPages>1?' · ص '+i:'')});
-      await records('readwrite',s=>s.put({...r,dirty:crypto.randomUUID()}));keys.add(key);added++;
+      await records('readwrite',s=>s.put({...r,dirty:crypto.randomUUID()}));keys.add(key);added++;await keepFile();
       if(!r.tel||!(r.owner||r.ownerImg)||!(r.contractor||r.contractorImg))issue(r.file+' · بيانات تواصل ناقصة');
      }catch(e){failed++;issue(file.name+' · ص '+i+' · '+e.message)}
      finally{page?.cleanup()}
@@ -2121,7 +2302,7 @@ el('Clear').onclick=async()=>{
  if(!rows.length||busy||!await askConfirm('حذف كل معاملات PDF ليوم '+el('Day').value+' من حسابك وكل الأجهزة المتزامنة؟'))return;
  if(initial!==scope())return;const old=rows;
  await records('readwrite',s=>{for(const r of old)s.put(deleted(r))});
- clearReport();await refresh();sync();
+ await pruneOriginals(initial);clearReport();await refresh();sync();
 };
 function view(on){
  closePlot();
@@ -2130,7 +2311,7 @@ function view(on){
 }
 function reset(){
  mapLabels.reset('transactions');mapLabels.reset('survey');mapLabels.dismiss();
- generation++;sequence++;stop=true;rows=[];shown=[];layer?.clearLayers();el('Check').close('skip');
+ viewer.close();generation++;sequence++;stop=true;rows=[];shown=[];layer?.clearLayers();el('Check').close('skip');
  el('Day').value=day();el('Search').value='';el('List').replaceChildren();el('State').textContent='';clearReport();
  closePlot();if(layer)map.removeLayer(layer);transactions=[];selectMode=false;selectedIds.clear();resetJobFilter();document.getElementById('includePast').checked=false;
 }
@@ -3951,7 +4132,7 @@ function labelWorkspace(){
  document.getElementById('pdSearch').placeholder=ar?'القطعة، المالك، المقاول أو الهاتف':'Plot, owner, contractor or phone';
  document.getElementById('pdfView').dir=ar?'rtl':'ltr';
  document.getElementById('gridBar').title=ar?'إحداثيات مركز الخريطة بالمتر':'Map centre coordinates in metres';
- document.querySelector('.syncHint').textContent=ar?'ملف TXT يشمل جميع نقاط التاريخ المختار فقط، حتى المنتهية منها.':'TXT includes all points for the selected date, including finished jobs.';
+ document.querySelector('.syncHint').textContent=ar?'ملف TXT يشمل جميع نقاط التاريخ المختار. تُحفظ ملفات PDF الأصلية في هذا المتصفح فقط.':'TXT includes all points for the selected day. Original PDFs stay in this browser.';
  document.getElementById('manualEntry').textContent=ar?'＋ يدوي':'+ Manual';
  document.querySelector('#computerEntry span').textContent=ar?'من الكمبيوتر':'From file';
  const toggle=document.getElementById('btnToggleMap');
