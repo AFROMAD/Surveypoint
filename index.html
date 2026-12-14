@@ -10,7 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
@@ -59,10 +59,6 @@
     display:flex; align-items:center; justify-content:center; padding:0;
   }
   #btnMyLocation.active{ background:var(--accent); color:var(--accent-ink); }
-  #btnNearest{
-    top:108px; color:var(--accent); border-radius:50%; width:40px; height:40px; font-size:17px;
-    display:flex; align-items:center; justify-content:center; padding:0;
-  }
   #btnResetNorth{
     top:156px; color:var(--accent); border-radius:50%; width:40px; height:40px; font-size:17px;
     display:flex; align-items:center; justify-content:center; padding:0;
@@ -194,12 +190,12 @@
   .sv-notetxt{ display:block; font-size:10px; font-weight:600; opacity:.95; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'Tajawal', sans-serif; }
   /* ===== واجهة مبسّطة وأوضح ===== */
   body{ font-size:16px; }
-  #btnMyLocation,#btnNearest,#btnResetNorth,#btnZoomExtent{
+  #btnMyLocation,#btnResetNorth,#btnZoomExtent{
     width:auto !important; height:44px !important; padding:0 16px !important; border-radius:999px !important;
     font-size:15px !important; font-weight:700; display:flex; align-items:center; gap:6px; white-space:nowrap;
   }
   #btnMyLocation{ top:64px !important; } #btnZoomExtent{ top:116px !important; }
-  #btnNearest{ top:168px !important; } #btnResetNorth{ top:220px !important; }
+ #btnResetNorth{ top:220px !important; }
   #viewTabs .tab-btn{ flex:1 1 calc(50% - 8px); padding:13px 8px; font-size:15px; }
   input, select{ font-size:16px; padding:12px; }
   .btn-primary{ padding:14px; font-size:16px; }
@@ -307,7 +303,7 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #mapWrap #btnToggleMap{top:12px}
 #mapWrap #btnMyLocation{top:62px!important}
 #mapWrap #btnZoomExtent{top:112px!important}
-#mapWrap #btnNearest{top:162px!important}
+
 #mapWrap #btnResetNorth{top:212px!important}
 #mapWrap .leaflet-bar,#mapWrap .leaflet-control-layers{border:1px solid #112f4826;border-radius:6px;box-shadow:0 2px 6px #102d4936}
 #mapWrap .leaflet-bar a{color:var(--navy);width:36px;height:36px;line-height:36px}
@@ -356,7 +352,7 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #authOverlay .row{margin-top:4px!important}
 #authOverlay #btnAuthLogin,#authOverlay #btnAuthSignup{min-height:45px}
 #viewTabTransactions,[data-i18n="list_title"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%205H4v16h16V5h-4M9%203h6v4H9zM8%2012l1%201%202-2m2%201h3M8%2017l1%201%202-2m2%201h3%22%2F%3E%3C%2Fsvg%3E")}
-#pdTab,.pdRow strong{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%202h9l5%205v15H5zM14%202v6h5M8%2012h8M8%2016h5%22%2F%3E%3C%2Fsvg%3E")}
+.pdRow strong{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%202h9l5%205v15H5zM14%202v6h5M8%2012h8M8%2016h5%22%2F%3E%3C%2Fsvg%3E")}
 [id^="viewTab_"],#elevAreaTitle{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2019%2010%205l5%209%203-5%204%2010zM7%2011l3%202%202-2M16%205h5M18%203v4%22%2F%3E%3C%2Fsvg%3E")}
 #viewTabDrawing,[data-i18n="draw_title"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204h4v4H3zM17%202h4v4h-4zM5%2017h4v4H5zM17%2015h4v4h-4zM7%206l10-2M5%208l2%209M9%2019l8-2M19%206v9M9%2016l7-8%22%2F%3E%3C%2Fsvg%3E")}
 #viewTabSurvey,[data-i18n="sn_title"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M11%204H4v17h16v-8M10%2015l1-4L19%203l3%203-8%208zM17%205l3%203M8%2018h7%22%2F%3E%3C%2Fsvg%3E")}
@@ -366,19 +362,19 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 .wideMap #btnToggleMap{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%203v6H3m18%200h-6V3M3%2015h6v6m6%200v-6h6%22%2F%3E%3C%2Fsvg%3E")}
 #btnMyLocation,[data-i18n="draw_coord_title"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204a8%208%200%201%200%20.01%200M12%209a3%203%200%201%200%20.01%200M12%201v3m0%2016v3M1%2012h3m16%200h3%22%2F%3E%3C%2Fsvg%3E")}
 #btnZoomExtent{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%208V3h5m10%200h5v5M2%2016v5h5m10%200h5v-5M7%209l8-2%202%208-8%202z%22%2F%3E%3C%2Fsvg%3E")}
-#btnNearest{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011%2021%203l-8%2018-2-8z%22%2F%3E%3C%2Fsvg%3E")}
+
 #btnResetNorth{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202%204%2021l8-5%208%205zM12%202v14%22%2F%3E%3C%2Fsvg%3E")}
 #pdAdd{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-7%205-5%205%205M4%2015v6h16v-6%22%2F%3E%3C%2Fsvg%3E")}
 #pdSync{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011a9%209%200%200%201%2016-5l2%203m0-6v6h-6M21%2013a9%209%200%200%201-16%205l-2-3m0%206v-6h6%22%2F%3E%3C%2Fsvg%3E")}
 #pdExport{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2015v6h16v-6%22%2F%3E%3C%2Fsvg%3E")}
 #advAdd>summary{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v18M3%2012h18%22%2F%3E%3C%2Fsvg%3E")}
-#advLegend>summary,[data-i18n="draw_saved"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206%2012%202l9%204-9%204zM3%2011l9%204%209-4M3%2016l9%205%209-5%22%2F%3E%3C%2Fsvg%3E")}
+[data-i18n="draw_saved"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206%2012%202l9%204-9%204zM3%2011l9%204%209-4M3%2016l9%205%209-5%22%2F%3E%3C%2Fsvg%3E")}
 #advTools>summary{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h4m4%200h10M3%2012h10m4%200h4M3%2018h4m4%200h10M7%204h4v4H7zm6%206h4v4h-4zm-6%206h4v4H7z%22%2F%3E%3C%2Fsvg%3E")}
 #pdClear{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h18m-13%200V3h8v3M6%206l1%2015h10l1-15M10%2010v7m4-7v7%22%2F%3E%3C%2Fsvg%3E")}
 #pdFit{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%203a7%207%200%201%200%20.01%200M15%2015l6%206%22%2F%3E%3C%2Fsvg%3E")}
 .pdCall{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h4l2%205-3%202q2%205%206%206l2-3%205%202v4q0%203-4%202Q6%2018%203%207q-1-4%202-4z%22%2F%3E%3C%2Fsvg%3E")}
 :is(#empty,#pdList.pdEmpty){--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%205h16v15H4zM8%203v4m8-4v4M4%2010h16M9%2015h6m-3-3v6%22%2F%3E%3C%2Fsvg%3E")}
-#viewTabTransactions::before,[data-i18n="list_title"]::before,#pdTab::before,.pdRow strong::before,[id^="viewTab_"]::before,#elevAreaTitle::before,#viewTabDrawing::before,[data-i18n="draw_title"]::before,#viewTabSurvey::before,[data-i18n="sn_title"]::before,#btnHelp::before,#btnLogout::before,#btnToggleMap::before,.wideMap #btnToggleMap::before,#btnMyLocation::before,[data-i18n="draw_coord_title"]::before,#btnZoomExtent::before,#btnNearest::before,#btnResetNorth::before,#pdAdd::before,#pdSync::before,#pdExport::before,#advAdd>summary::before,#advLegend>summary::before,[data-i18n="draw_saved"]::before,#advTools>summary::before,#pdClear::before,#pdFit::before,.pdCall::before,:is(#empty,#pdList.pdEmpty)::before{content:"";display:inline-block;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--toolIcon) center/contain no-repeat;mask:var(--toolIcon) center/contain no-repeat}
+#viewTabTransactions::before,[data-i18n="list_title"]::before,.pdRow strong::before,[id^="viewTab_"]::before,#elevAreaTitle::before,#viewTabDrawing::before,[data-i18n="draw_title"]::before,#viewTabSurvey::before,[data-i18n="sn_title"]::before,#btnHelp::before,#btnLogout::before,#btnToggleMap::before,.wideMap #btnToggleMap::before,#btnMyLocation::before,[data-i18n="draw_coord_title"]::before,#btnZoomExtent::before,#btnResetNorth::before,#pdAdd::before,#pdSync::before,#pdExport::before,#advAdd>summary::before,[data-i18n="draw_saved"]::before,#advTools>summary::before,#pdClear::before,#pdFit::before,.pdCall::before,:is(#empty,#pdList.pdEmpty)::before{content:"";display:inline-block;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--toolIcon) center/contain no-repeat;mask:var(--toolIcon) center/contain no-repeat}
 #pdSync::before,#pdClear::before{width:16px;height:16px}
 @media(max-width:900px){
  :root{--top:56px;--tabs:60px}
@@ -400,7 +396,7 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
  #mapWrap #btnToggleMap{top:10px}
  #mapWrap #btnMyLocation{top:57px!important}
  #mapWrap #btnZoomExtent{top:104px!important}
- #mapWrap #btnNearest{top:151px!important}
+
  #mapWrap #btnResetNorth{top:198px!important}
  #mapWrap .map-fab{right:9px}
  #mapWrap .leaflet-popup-content{margin:12px 20px 12px 16px}
@@ -471,6 +467,69 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #appRoot .panel, #authOverlay .modal-box{scrollbar-width:thin}
 #mapWrap .leaflet-control-layers label{display:flex;align-items:center;gap:5px}
 @media(max-width:530px){#gridBar{font-weight:500}#viewTabs .tab-btn{font-weight:700}}
+
+#pdfView .pdButtons{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#pdfView .pdButtons button,#pdfView #pdAdd{font-size:14px;line-height:1.2;padding:7px 2px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px}
+#pdfView .pdButtons #computerEntry{flex-direction:column;gap:2px}
+#pdfView #computerEntry small{font:10px 'Segoe UI',sans-serif}
+#pdfView #pdExport{width:auto;margin-inline-start:auto;padding:7px 11px;min-height:36px}
+#pdfView #pdSync{margin:0}
+#pdState{max-width:100%}
+#pdfView .pdCountRow{padding:0;border:none;margin:6px 0}
+#pdfView #pdClear{color:var(--danger)}
+#transactionsView #advAdd{margin:10px 0;background:#f7fafc;scroll-margin-top:125px}
+#advAdd:not([open]){display:none}
+#pdList:empty,.syncHint:empty,#pdCount:empty{display:none}
+#pdfView .pdHistory{display:flex;align-items:center;gap:6px;font-size:12px!important;margin:8px 0}
+#pdfView #includePast{min-height:0;width:16px;height:16px;accent-color:var(--accent);margin:0}
+#statusTabs{margin:8px 0}
+#statusTabs .tab-btn{padding:6px 2px;white-space:nowrap;font-size:13px}
+.sourcePDF,.originLabel{background:#ddf4ef;color:#006554;border-radius:4px;padding:2px 5px;font:bold 11px 'Segoe UI',sans-serif;display:inline-block}
+.originLabel{background:#e0edff;color:#144f80;font-size:12px}
+#pdfView .pdItem{scroll-margin-top:120px}
+#pdfView #list .btn-small{font-size:13px;padding:7px 6px}
+#pdfView #list .btn-done{color:white;background:var(--positive)}
+#pdfView #list .btn-del{color:var(--danger)}
+#pdfView #list .btn-undo{color:#6932a1}
+#pdfView #list .item.done .name{text-decoration:line-through}
+#pdfView .item .coords{overflow-wrap:anywhere}
+.pdPin span{border-radius:5px;border-width:1.5px;font-size:13px;padding:4px 7px}
+.pdPin span::before{content:'PDF';font-size:9px;margin-inline-end:4px;color:#c5fbf4}
+.pdPin.pdFinished span::before{color:white}
+.pdPin{direction:ltr}
+#mapWrap #plotMini{position:absolute;bottom:39px;left:50%;transform:translateX(-50%);z-index:1030;max-height:calc(100% - 50px);overflow:auto;width:min(338px,calc(100% - 22px));border:1px solid #ffffffbe;background:rgba(249,253,255,.84);box-shadow:0 3px 13px #00172942;border-radius:10px;padding:5px 8px;color:#102d46;backdrop-filter:blur(3px);font-size:13px;line-height:1.45}
+#plotMini .pcTitle,#plotMini .pcActions{display:flex;align-items:center;gap:5px}
+.pcTitle b{font-size:15px;flex:1;overflow-wrap:anywhere}
+.pcTitle a{font:bold 14px Arial;color:#00594d;text-decoration:underline}
+#plotMini button,#plotMini .pcActions a{padding:5px 7px;border-radius:6px;font-size:13px;font-weight:700;color:#0b4168;background:#ecf6ffdc;min-height:34px;line-height:1.35;display:flex;justify-content:center;align-items:center;text-decoration:none}
+#plotMini .pcActions{margin-top:3px}
+#plotMini .pcActions>*{flex:1;white-space:nowrap}
+#plotMini .pcActions .pdToggle{background:#7132aa;color:white;flex:2;margin:0}
+#plotMini .pcTitle button{background:transparent;min-width:30px}
+#plotMini [data-close]{font-size:20px;padding:0}
+#plotMini [data-remove]{color:var(--danger)}
+.pcMore{border-top:1px solid var(--border);margin-top:6px;padding:6px 2px;overflow-wrap:anywhere;background:#ffffffb5}
+.pcMore img{display:block;width:100%}
+.pcMore summary{cursor:pointer;padding:6px}
+.leaflet-tooltip.vertexTag{padding:1px 4px;color:#142b47;font:bold 11px Arial;border:0}
+#mapWrap #btnResetNorth{top:162px!important}
+#mapWrap .map-fab{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#mapHint{position:absolute;z-index:1200;right:61px;max-width:calc(100% - 80px);border-radius:6px;background:#0d3655;color:white;box-shadow:0 2px 8px #1235;font-size:14px;padding:7px 10px;pointer-events:none}
+#mapWrap:has(#mapHint:not([hidden])) .map-fab::after{display:none}
+@media(max-width:380px){#plotMini .pcActions>*{font-size:12px!important;padding:4px!important}#pdfView .pdButtons button,#pdfView #pdAdd{font-size:12px}#pdState{font-size:11px}}
+
+
+
+#pdfView #pdAdd,#pdfView .pdButtons button{min-width:0;max-width:100%}
+#pdfView #statusTabs .tab-btn{background:transparent;border:0;color:var(--muted)}
+#pdfView #statusTabs .tab-btn.active{background:#fff;color:#005f9e;box-shadow:inset 0 -3px #0676bd,0 1px 5px #122b4514}
+#pdfView #statusTabs #tabDone.active{color:#7132a6;box-shadow:inset 0 -3px #7132a6}
+#pdfView #advAdd #btnAdd,#pdfView #advAdd #btnBulkAdd{font-size:14px}
+#pdfView #pdList .pdItem:last-child{margin-bottom:9px}
+#pdClear[hidden]{display:none!important}
+#mapWrap .leaflet-control-layers-toggle{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#mapWrap .leaflet-popup-content-wrapper,#mapWrap .leaflet-popup-tip{background:rgba(255,255,255,.9)}
+@media(max-width:370px){#pdfView #statusTabs .tab-btn{font-size:12px}}
 </style>
 </head>
 <body>
@@ -513,33 +572,20 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 <div class="tabs" style="margin:12px 16px 0; flex-wrap:wrap;" id="viewTabs">
 
   <button class="tab-btn active" id="viewTabTransactions" data-i18n="tab_transactions">المعاملات</button>
-  <button class="tab-btn" id="pdTab">ملفات PDF</button>
+
   <!-- تبويبات المناطق (مناسيب) تُضاف هنا تلقائياً من ELEVATION_AREAS عبر الجافاسكربت -->
 </div>
 
-<div id="mapWrap">
+<div id="mapWrap"><div id="plotMini" dir="rtl" hidden></div><div id="mapHint" role="status" hidden></div>
   <div id="map"><div class="loading" data-i18n="map_loading">جاري تحميل الخريطة...</div></div>
 <div id="mapCross" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path stroke="currentColor" stroke-width="1.6" d="M9 0v6m0 6v6M0 9h6m6 0h6"/></svg></div><div id="gridBar"><b>UTM 40N</b><span id="gridCoords" style="white-space:pre">E —   N —</span><span>WGS 84</span></div>
   <button id="btnToggleMap" class="map-fab" data-i18n="btn_expand_map">تكبير الخريطة</button>
   <button id="btnMyLocation" class="map-fab" data-i18n="fab_loc" data-i18n-title="loc_title" title="موقعي الحالي">موقعي</button>
-  <button id="btnNearest" class="map-fab" data-i18n="fab_nearest" data-i18n-title="nearest_title" title="أقرب معاملة لي">الأقرب</button>
+
   <button id="btnResetNorth" style="display:none;" class="map-fab" data-i18n="fab_north" data-i18n-title="north_title" title="إعادة توجيه الشمال">الشمال</button>
   <button id="btnZoomExtent" class="map-fab" data-i18n="fab_extent" data-i18n-title="extent_title" title="عرض كل النقاط">عرض الكل</button>
 </div>
 
-<section class="panel" id="pdfView" dir="rtl" style="display:none">
- <div class="card">
-  <div class="pdRow"><strong>معاملات اليوم</strong><input type="date" id="pdDay" aria-label="تاريخ العمل"></div>
-  <input hidden type="file" id="pdFiles" multiple accept=".pdf,application/pdf" style="display:none">
-<div class="pdRow pdButtons"><button id="pdAdd" class="btn-primary">إضافة PDF</button><button id="pdExport" disabled>تصدير TXT</button></div><div class="pdRow"><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small><button id="pdStop" hidden>إيقاف</button></div>
-  <progress hidden id="pdProgress"></progress><div role="status" id="pdStatus"></div>
-  <details id="pdErrors" hidden><summary>ملفات تحتاج مراجعة</summary><div></div></details>
-  <small id="pdExportInfo" role="status" style="display:block;overflow-wrap:anywhere"></small>
-  <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في معاملات اليوم"><button id="pdFit">عرض النتائج</button></div>
-  <div class="pdRow pdCountRow"><b id="pdCount"></b><button id="pdClear">حذف يوم العمل</button></div>
-  <div id="pdList"></div><small class="syncHint">تتزامن بيانات القطع مع حسابك حسب يوم العمل. تبقى ملفات PDF الأصلية على جهازك.</small>
- </div>
-</section>
 <dialog dir="rtl" id="pdCheck">
  <strong>مراجعة قراءة الصورة</strong><p>طابق رقم القطعة والهاتف والإحداثيات مع الصورة وصحّح أي اختلاف قبل الإضافة.</p>
  <img alt="حقول المعاملة وجدول الإحداثيات" style="width:100%">
@@ -549,19 +595,18 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
  <div class="pdRow"><button id="pdOk" class="btn-primary">تأكيد وإضافة</button><button id="pdSkip">تخطّي</button></div>
 </dialog>
 
-<div class="panel" id="transactionsView">
+<div class="panel" id="transactionsView"><section id="pdfView" dir="rtl">
+ <div class="card">
+  <div class="pdRow"><strong>معاملات اليوم</strong><input type="date" id="pdDay" aria-label="تاريخ العمل"></div>
+  <input hidden type="file" id="pdFiles" multiple accept=".pdf,application/pdf" style="display:none">
 
-  <div class="card">
-    <h3 data-i18n="list_title">قائمة المعاملات</h3>
-    <div class="tabs" id="statusTabs">
-      <button class="tab-btn" id="tabPending" data-tab="pending">قيد التنفيذ (0)</button>
-      <button class="tab-btn" id="tabDone" data-tab="done">منتهية (0)</button>
-    </div>
-    <div id="list"></div>
-    <div id="empty" style="display:none;" data-i18n="empty_default">لا توجد معاملات بعد — اضغط مطولاً على الخريطة لإضافة أول نقطة </div>
-  </div>
-
-  <details class="card adv" id="advAdd">
+ <div class="pdRow pdButtons">
+  <button id="pdAdd" class="btn-primary">إضافة PDF</button>
+  <button id="manualEntry">＋ يدوي</button>
+  <button id="computerEntry"><span>من الكمبيوتر</span><small>TXT / CSV</small></button>
+ </div>
+ <input type="file" id="jobFiles" multiple accept=".txt,.csv,text/plain,text/csv" hidden style="display:none">
+   <details class="card adv" id="advAdd">
     <summary data-i18n="adv_add">إضافة نقطة بالإحداثيات</summary>
     <div class="row">
       <div>
@@ -602,11 +647,21 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
     <div id="bulkErr" style="color:var(--danger); font-size:12px; margin-top:6px; display:none;"></div>
   </details>
 
-  <details class="card adv" id="advLegend">
-    <summary data-i18n="adv_legend">ماذا تعني الألوان؟</summary>
-    <div id="stageLegend" style="display:flex; flex-wrap:wrap; gap:10px; font-size:12px;"></div>
-  </details>
 
+ <div class="pdRow"><button id="pdExport" disabled>تصدير TXT</button><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small><button id="pdStop" hidden>إيقاف</button></div>
+  <progress hidden id="pdProgress"></progress><div role="status" id="pdStatus"></div>
+  <details id="pdErrors" hidden><summary>ملفات تحتاج مراجعة</summary><div></div></details>
+  <small id="pdExportInfo" role="status" style="display:block;overflow-wrap:anywhere"></small>
+  <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في معاملات اليوم"><button id="pdFit">عرض النتائج</button></div>
+  <label class="pdHistory"><input type="checkbox" id="includePast">إظهار نقاط الإدخال من تواريخ أخرى على الخريطة</label>
+     <div class="tabs" id="statusTabs">
+      <button class="tab-btn active" id="tabAll">الكل</button><button class="tab-btn" id="tabPending" data-tab="pending">قيد التنفيذ (0)</button>
+      <button class="tab-btn" id="tabDone" data-tab="done">منتهية (0)</button>
+    </div>
+<b id="pdCount" hidden></b>
+  <div id="pdList"></div><div id="list"></div><div id="empty" style="display:none;"></div><small class="syncHint">تتزامن بيانات القطع مع حسابك حسب يوم العمل. تبقى ملفات PDF الأصلية على جهازك.</small>
+ </div>
+</section>
   <details class="card adv" id="advTools">
     <summary data-i18n="adv_tools">أدوات إضافية</summary>
     <div class="row" style="margin-bottom:10px;">
@@ -618,9 +673,7 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
       <button class="btn-small" id="btnMarkAllDone" style="background:var(--positive); color:var(--positive-ink); flex:1;" data-i18n="btn_mark_all_done">تحديد الكل كمنتهية</button>
       <button class="btn-small" id="btnDeleteAll" style="background:var(--danger); color:var(--danger-ink); flex:1;" data-i18n="btn_delete_all">حذف كل النقاط</button>
     </div>
-    <div class="row" style="margin-bottom:10px;">
-      <button class="btn-small" id="btnExportExcel" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_export_excel">تصدير إلى Excel</button>
-    </div>
+    <div class="pdRow"><button class="btn-small btn-del" id="pdClear">حذف PDF اليوم</button></div>
   </details>
 
 </div>
@@ -714,7 +767,7 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
     <h3 data-i18n="sn_title">ملاحظات المسح</h3>
     <p style="font-size:13px; color:var(--muted); line-height:1.8; margin:0 0 10px;" data-i18n="sn_hint">اضغط مطولاً على أي مكان في الخريطة لتسجيل ملاحظة مسح بإحداثياته ورقم الأرض والمنسوب. تُحفظ دائماً في حسابك وتقدر ترجع لها وقت الحاجة. على الخريطة: السطر العلوي في العلامة هو المنسوب (بخط كبير) والسفلي الملاحظة (بخط صغير).</p>
     <div style="font-size:13px; color:var(--muted);"><span data-i18n="sn_count">عدد الملاحظات:</span> <b id="svCount" class="mono" style="color:var(--text);">0</b></div>
-    <button class="btn-small" id="btnSvExport" data-i18n="btn_export_survey" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); width:100%; margin-top:10px;">تصدير ملاحظات المسح إلى Excel</button>
+    <button class="btn-small" id="btnSvExport" data-i18n="btn_export_survey" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); width:100%; margin-top:10px;">تصدير إحداثيات الملاحظات TXT</button>
   </div>
   <div class="card">
     <div id="svList"></div>
@@ -841,7 +894,6 @@ const TRANSLATIONS = {
   btn_expand_map: { ar:'تكبير الخريطة', en:'Expand map' },
   btn_collapse_map: { ar:'إظهار القوائم', en:'Show lists' },
   loc_title: { ar:'موقعي الحالي', en:'My location' },
-  nearest_title: { ar:'أقرب معاملة لي', en:'Nearest transaction' },
   north_title: { ar:'إعادة توجيه الشمال', en:'Reset north' },
   extent_title: { ar:'عرض كل النقاط', en:'Zoom to all points' },
   tab_transactions: { ar:'المعاملات', en:'Transactions' },
@@ -871,9 +923,8 @@ const TRANSLATIONS = {
   btn_select_mode: { ar:'تحديد للحذف', en:'Select to delete' },
   btn_delete_selected: { ar:'حذف المحدد', en:'Delete selected' },
   btn_cancel: { ar:'إلغاء', en:'Cancel' },
-  btn_mark_all_done: { ar:'تحديد الكل كمنتهية', en:'Mark all as done' },
-  btn_delete_all: { ar:'حذف كل النقاط', en:'Delete all points' },
-  btn_export_excel: { ar:'تصدير إلى Excel', en:'Export to Excel' },
+  btn_mark_all_done: { ar:'إنهاء نقاط اليوم غير PDF', en:'Mark all as done' },
+  btn_delete_all: { ar:'حذف نقاط اليوم غير PDF', en:'Delete all points' },
   empty_default: { ar:'اضغط مطولاً على الخريطة لإضافة أول نقطة.', en:'No transactions yet — long-press the map to add your first point ' },
   empty_tab: { ar:'لا توجد معاملات ضمن هذا التبويب', en:'No transactions in this tab' },
   empty_done: { ar:'لا توجد معاملات منتهية بعد', en:'No completed transactions yet' },
@@ -923,9 +974,6 @@ const TRANSLATIONS = {
   no_geo_support: { ar:'المتصفح لا يدعم تحديد الموقع.', en:'This browser does not support location services.' },
   no_transactions_filter: { ar:'لا توجد معاملات ضمن التصفية الحالية.', en:'No transactions in the current filter.' },
   no_transactions_extent: { ar:'لا توجد معاملات مضافة بعد لعرضها.', en:'No transactions added yet to display.' },
-  nearest_result: { ar:'أقرب معاملة:', en:'Nearest transaction:' },
-  nearest_dist: { ar:'على بعد', en:'is' },
-  nearest_dir: { ar:'باتجاه', en:'away, heading' },
   btn_go_there: { ar:'اذهب إليها', en:'Go there' },
   dir_n: { ar:'شمال', en:'North' },
   dir_ne: { ar:'شمال شرق', en:'Northeast' },
@@ -1007,27 +1055,21 @@ const TRANSLATIONS = {
   sn_err_empty: { ar:'اكتب رقم الأرض أو المنسوب أو ملاحظة على الأقل.', en:'Enter at least a land number, an elevation or a note.' },
   sn_err_elev: { ar:'المنسوب يجب أن يكون رقماً.', en:'Elevation must be a number.' },
   sn_confirm_delete: { ar:'حذف ملاحظة المسح هذه؟', en:'Delete this survey note?' },
-  btn_export_survey: { ar:'تصدير ملاحظات المسح إلى Excel', en:'Export survey notes to Excel' },
-  xls_land: { ar:'رقم الأرض', en:'Land No.' },
-  xls_elev: { ar:'المنسوب', en:'Elevation' },
-  sn_xls_sheet: { ar:'ملاحظات المسح', en:'Survey Notes' },
-  sn_xls_file: { ar:'ملاحظات_المسح.xlsx', en:'survey_notes.xlsx' },
+  btn_export_survey: { ar:'تصدير إحداثيات الملاحظات TXT', en:'Export note coordinates TXT' },
   btn_confirm_ok: { ar:'نعم، متأكد', en:'Yes, I am sure' },
   err_delete_cloud: { ar:'تم الحذف على جهازك لكن تعذر تنفيذه في السحابة (لا يوجد اتصال؟). سيُعاد المحاولة تلقائياً عند توفر الإنترنت ولن تعود النقاط المحذوفة.', en:'Deleted on this device, but the cloud could not be updated (offline?). It will retry automatically when the internet is back, and the deleted points will not return.' },
   adv_add: { ar:'إضافة نقطة بالإحداثيات', en:'Add a point by coordinates' },
-  adv_legend: { ar:'دليل ألوان المراحل', en:'What do the colors mean?' },
-  adv_tools: { ar:'إدارة المعاملات والتصدير', en:'More tools' },
+  adv_tools: { ar:'إدارة معاملات اليوم', en:'More tools' },
   btn_more: { ar:'⋯ المزيد', en:'⋯ More' },
   btn_locate_map: { ar:'على الخريطة', en:'Show on map' },
   fab_loc: { ar:'موقعي', en:'My location' },
-  fab_nearest: { ar:'الأقرب', en:'Nearest' },
   fab_north: { ar:'الشمال', en:'North' },
   fab_extent: { ar:'عرض الكل', en:'Show all' },
   help_title: { ar:'كيف أستخدم التطبيق؟', en:'How do I use the app?' },
   help_1: { ar:'لإضافة نقطة: اضغط مطولاً على الخريطة، اكتب الاسم، اختر المرحلة ثم اضغط "إضافة".', en:'To add a point: long-press the map, type a name, choose the stage, then tap "Add".' },
   help_2: { ar:'اضغط على أي نقطة ملوّنة لتظهر خياراتها (الذهاب إليها، إنهاؤها...).', en:'Tap any colored point to see its options (go there, finish it...).' },
   help_3: { ar:'عند الضغط على "إنهاء" تصير النقطة بنفسجية — يعني انتهت.', en:'After tapping "Finish" the point turns purple — it means it is done.' },
-  help_4: { ar:'زر "موقعي" يوريك مكانك على الخريطة.', en:'The "My location" button shows where you are on the map.' },
+  help_4: { ar:'اضغط مطولاً على أي زر جانبي لعرض وظيفته، أو اضغط مرة واحدة لتشغيله.', en:'The "My location" button shows where you are on the map.' },
   help_5: { ar:'تبويب "المناسيب": اضغط قرب أي نقطة لتشوف منسوبها.', en:'"Elevations" tab: tap near any point to see its elevation.' },
   help_6: { ar:'تبويب "ملاحظات المسح": اضغط مطولاً لتسجّل منسوباً وملاحظة في أي مكان.', en:'"Survey notes" tab: long-press anywhere to record an elevation and a note.' },
   help_7: { ar:'⋯ زر "المزيد" في كل نقطة فيه بقية الخيارات (ملاحظة، تغيير المرحلة، حذف).', en:'⋯ The "More" button on each point has the other options (note, change stage, delete).' },
@@ -1041,14 +1083,6 @@ const TRANSLATIONS = {
   pw_wrong: { ar:'كلمة المرور غير صحيحة.', en:'Wrong password.' },
   pw_no_crypto: { ar:'المتصفح لا يدعم فك التشفير هنا — افتح الصفحة عبر رابط https في متصفح حديث.', en:'This browser cannot decrypt here — open the page over https in a modern browser.' },
   copy_link_prompt: { ar:'انسخ رابط الموقع:', en:'Copy the location link:' },
-  xls_name: { ar:'اسم المعاملة', en:'Transaction Name' },
-  xls_stage: { ar:'المرحلة', en:'Stage' },
-  xls_date: { ar:'التاريخ', en:'Date' },
-  xls_easting: { ar:'الإحداثي الشرقي (Easting)', en:'Easting' },
-  xls_northing: { ar:'الإحداثي الشمالي (Northing)', en:'Northing' },
-  xls_notes: { ar:'ملاحظات', en:'Notes' },
-  xls_sheet: { ar:'المعاملات', en:'Transactions' },
-  xls_file: { ar:'معاملات_المساحة.xlsx', en:'survey_transactions.xlsx' },
   err_geo_denied: { ar:'تم رفض إذن الوصول للموقع. فعّله من: إعدادات الجهاز ← الخصوصية/الموقع ← فعّل خدمة الموقع لهذا المتصفح، ثم أعد تحميل الصفحة وحاول مجدداً.', en:'Location access was denied. Enable it from device settings → Privacy/Location → allow this browser, then reload and try again.' },
   err_geo_unavailable: { ar:'تعذر تحديد موقعك حالياً — تأكد من تفعيل خدمة الموقع (GPS) في الجهاز، وأنك في مكان مفتوح بعيد عن المباني.', en:'Could not determine your location — check that GPS is enabled and you are in an open area.' },
   err_geo_timeout: { ar:'استغرق تحديد الموقع وقتاً طويلاً — تأكد من تفعيل GPS وحاول مرة أخرى.', en:'Locating took too long — check GPS is on and try again.' },
@@ -1123,7 +1157,7 @@ let currentView = 'transactions'; // 'transactions' أو 'elevations'
 let transactions = [];
 let selectMode = false;
 let selectedIds = new Set();
-let activeTab = 'pending'; // 'pending' أو 'done'
+let activeTab = 'all'; // 'pending' أو 'done'
 let expandedGroups = new Set(); // فارغة = كل المجموعات مطوية افتراضياً
 const STORAGE_KEY_BASE = 'sharjah_survey_transactions';
 function localKey(){ return STORAGE_KEY_BASE + '_' + (currentUid || 'guest'); }
@@ -1152,7 +1186,7 @@ const GROUP_COLLAPSE_ZOOM = 17; // تحت هذا المستوى تظهر أول 
 
 function groupKeyOf(t){
   const m = (t.name || '').match(/\d+/);
-  return m ? m[0] : ('_single_' + t.id);
+  return m ? m[0]+(isTodayJob(t)?'':' · '+String(t.createdAt).replace(/[^0-9-]/g,'')) : ('_single_' + t.id);
 }
 
 function pointOrderOf(t){
@@ -1347,12 +1381,12 @@ if(auth){
       document.getElementById('authOverlay').style.display = 'none';
       document.getElementById('appRoot').style.display = '';
       fixMapSize(); // الخريطة أُنشئت والصفحة مخفية (قبل الدخول) فحجمها صفر — نعيد قياسها الآن
-      loadTransactions();
+      dailyPDF.view(currentView==='transactions');loadTransactions();
       setTimeout(fixMapSize, 150);
       setTimeout(fixMapSize, 600);
     } else {
       currentUid = null;
-      dailyPDF.reset(); updateUserLabel(null);
+      dailyPDF.reset();closeStageModal();closeNotesModal();updateUserLabel(null);
       if(typeof svReset === 'function') svReset();
       if(typeof lockAreas === 'function') lockAreas();
       document.getElementById('authOverlay').style.display = 'flex';
@@ -1524,9 +1558,9 @@ async function sync(){
   message('جارٍ المزامنة…');
   const jwt=await auth.currentUser.getIdToken();
   const root=FIREBASE_URL+'/users/'+uid+'/dailyPlots/'+date+'.json?auth='+encodeURIComponent(jwt);
-  async function request(extra,body){
+  async function request(extra,body,endpoint=root){
    if(!active())throw Error();
-   const resp=await fetch(root+extra,{cache:'no-store',signal:AbortSignal.timeout(30000),...(body?{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+   const resp=await fetch(endpoint+extra,{cache:'no-store',signal:AbortSignal.timeout(30000),...(body?{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
    if(!resp.ok)throw Error(String(resp.status));
    return resp.status===204?null:resp.json();
   }
@@ -1535,9 +1569,10 @@ async function sync(){
   for(let i=0;i<pending.length;i+=60){
    const chunk=pending.slice(i,i+60),patch={};
    for(const r of chunk){
-    const {key,batch,dirty,done,statusOnly,...data}=r;
+    const {key,batch,dirty,done,statusOnly,notes,stage,metaDirty,...data}=r;
     const id=remoteId(r);
     if(!statusOnly)patch[id]=r.removed?null:data;
+    if(metaDirty||r.removed)patch['_edits/'+id]=r.removed?null:{notes:notes||'',stage:stage||0};
     patch[doneKey(id)]=!r.removed&&done?true:null;
    }
    await request('&print=silent',patch);
@@ -1545,7 +1580,7 @@ async function sync(){
     for(const r of chunk){
      const q=s.get(r.key);
      q.onsuccess=()=>{if(q.result?.dirty===r.dirty){
-      if(r.removed)s.delete(r.key);else s.put({...r,dirty:false,statusOnly:false});
+      if(r.removed)s.delete(r.key);else s.put({...r,dirty:false,statusOnly:false,metaDirty:false});
      }};
     }
    });
@@ -1553,8 +1588,10 @@ async function sync(){
   const index=await request('&shallow=true')||{};
   const available=local.filter(r=>!r.removed);
   const known=new Set(available.map(remoteId));
-  const changes=Object.keys(index).some(k=>!k.startsWith('done_')&&!known.has(k));
-  const updated=available.filter(r=>index[remoteId(r)]&&!!r.done!==!!index[doneKey(remoteId(r))]);
+  const edits=index._edits?await request('',null,root.replace('.json?auth=','/_edits.json?auth='))||{}:{};
+  const meta=id=>({notes:String(edits[id]?.notes||''),stage:[1,2,3,4,5].includes(edits[id]?.stage)?edits[id].stage:0});
+  const changes=Object.keys(index).some(k=>k!=='_edits'&&!k.startsWith('done_')&&!known.has(k));
+  const updated=available.filter(r=>index[remoteId(r)]&&(!!r.done!==!!index[doneKey(remoteId(r))]||(r.notes||'')!==meta(remoteId(r)).notes||(r.stage||0)!==meta(remoteId(r)).stage));
   const missing=available.filter(r=>!index[remoteId(r)]);
   if(changes||missing.length||updated.length){
    const data=changes?await request('')||{}:null;
@@ -1562,7 +1599,7 @@ async function sync(){
    await records('readwrite',s=>{
     if(!data)for(const r of updated){
      const q=s.get(r.key);
-     q.onsuccess=()=>{if(q.result&&!q.result.dirty)s.put({...q.result,done:!!index[doneKey(remoteId(r))]})};
+     q.onsuccess=()=>{if(q.result&&!q.result.dirty)s.put({...q.result,...meta(remoteId(r)),done:!!index[doneKey(remoteId(r))]})};
     }
     for(const r of missing){
      const q=s.get(r.key);
@@ -1570,7 +1607,7 @@ async function sync(){
     }
     for(const [id,v] of Object.entries(data||{})){
      if(!/^[a-f0-9]{64}_\d+$/.test(id)||!Array.isArray(v?.points)||!v.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))continue;
-     const r={done:!!data[doneKey(id)],key:batch+':'+id.replace('_',':'),batch,points:v.points,plot:String(v.plot),owner:String(v.owner||''),contractor:String(v.contractor||''),tel:phone(String(v.tel||'')),area:String(v.area||''),file:String(v.file||'')};
+     const r={...meta(id),done:!!data[doneKey(id)],key:batch+':'+id.replace('_',':'),batch,points:v.points,plot:String(v.plot),owner:String(v.owner||''),contractor:String(v.contractor||''),tel:phone(String(v.tel||'')),area:String(v.area||''),file:String(v.file||'')};
      if(valid(r))continue;
      for(const f of ['ownerImg','contractorImg'])if(/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(v[f]))r[f]=v[f];
      const q=s.get(r.key);
@@ -1585,8 +1622,8 @@ async function sync(){
  }finally{syncing=false;updateExport();if(again&&!busy){again=false;sync()}}
 }
 el('Sync').onclick=sync;
-setInterval(()=>{if(currentView==='pdf'&&!document.hidden&&!busy&&!syncing)sync()},30000);
-window.addEventListener('online',()=>{if(currentView==='pdf')sync()});
+setInterval(()=>{if(currentView==='transactions'&&!document.hidden&&!busy&&!syncing)sync()},30000);
+window.addEventListener('online',()=>{if(currentView==='transactions')sync()});
 
 async function togglePDF(item,button){
  if(item.batch!==scope()||button.disabled)return;
@@ -1605,44 +1642,84 @@ async function togglePDF(item,button){
   if(scope()===batch){await refresh(false);sync()}
  }catch{button.disabled=false;status('تعذّر حفظ حالة المعاملة. حاول مرة أخرى.')}
 }
-function details(r,center){
- const field=(name,img)=>img?'<img style="display:block;width:100%" src="'+img+'" alt="الاسم من الشهادة">':esc(name||'غير مذكور');
- return '<div class="pdInfo" dir="rtl"><b>قطعة '+esc(r.plot)+'</b> · '+esc(r.area||'')+
- '<button type="button" class="pdToggle" aria-pressed="'+!!r.done+'">'+(r.done?'✓ منتهية · إعادة إلى قيد التنفيذ':'تحديد كمنتهية')+'</button>'+
- '<div>المالك · '+field(r.owner,r.ownerImg)+'</div><div>المقاول · '+field(r.contractor,r.contractorImg)+'</div>'+
- (r.tel?'<a dir="ltr" class="pdCall" href="tel:'+r.tel+'">'+r.tel+'</a>':'<div>الهاتف غير متوفر</div>')+
- ' <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+center.lat+','+center.lng+'">الاتجاهات</a>'+
- '<details><summary>'+r.points.length+' نقاط · UTM 40N</summary><div dir="ltr" style="max-height:82px;overflow:auto">'+r.points.map(p=>p.join(' , ')).join('<br>')+'</div></details><small>'+esc(r.file)+'</small></div>';
+// The card lives outside the Leaflet panes so it stays at the bottom when fitting corners.
+let corners;
+const mini=document.getElementById('plotMini');
+function closePlot(){
+ mini.hidden=true;mini.replaceChildren();
+ if(corners){corners.clearLayers();map.removeLayer(corners)}
+}
+async function editPDF(item,change){
+ if(item.batch!==scope())return;
+ await records('readwrite',s=>{
+  const q=s.get(item.key);
+  q.onsuccess=()=>{
+   const r=q.result;if(!r||r.removed)return;
+   s.put({...r,...change,metaDirty:true,statusOnly:!r.dirty||!!r.statusOnly,dirty:crypto.randomUUID()});
+  }
+ });
+ if(scope()===item.batch){await refresh(false);sync()}
+}
+async function removePDF(item){
+ if(busy||!await askConfirm('حذف معاملة PDF للقطعة '+item.plot+'؟')||item.batch!==scope())return;
+ await records('readwrite',s=>s.put(deleted(item)));await refresh(false);sync();
+}
+function focusPlot(group,item,center,path){
+ closePlot();map.closePopup();
+ const ar=lang==='ar',r=item,i=group.indexOf(item);
+ const field=(name,img)=>img?'<img src="'+img+'" alt="الاسم من الشهادة">':esc(name||'—');
+ const nav='https://www.google.com/maps/dir/?api=1&destination='+center.lat+','+center.lng;
+ mini.innerHTML='<div class="pcTitle"><b><span class="sourcePDF">PDF</span> '+esc(r.plot)+'</b>'+
+ (r.tel?'<a dir="ltr" href="tel:'+r.tel+'">'+r.tel+'</a>':'')+
+ (group.length>1?'<button data-next>'+ (i+1)+' / '+group.length+' ›</button>':'')+
+ '<button data-close aria-label="إغلاق">×</button></div>'+
+ '<div class="pcActions"><button class="pdToggle" aria-pressed="'+!!r.done+'">'+(r.done?tr('btn_undo'):tr('btn_finish'))+'</button>'+
+ '<a target="_blank" rel="noopener" href="'+nav+'">'+(ar?'ذهاب':'Go')+'</a><button data-share>'+(ar?'مشاركة':'Share')+'</button>'+
+ '<button data-more aria-expanded="false">'+(ar?'التفاصيل':'Details')+'</button></div>'+
+ '<div class="pcMore" hidden><div>'+(ar?'المالك':'Owner')+' · '+field(r.owner,r.ownerImg)+'</div><div>'+(ar?'المقاول':'Contractor')+' · '+field(r.contractor,r.contractorImg)+'</div>'+
+ '<small>'+esc(r.area||'')+' · '+esc(r.file)+'</small><div>'+esc(r.notes||'')+'</div>'+
+ '<div class="pcActions"><button data-note>'+(ar?'ملاحظة':'Notes')+'</button><button data-stage>'+(ar?'المرحلة ':'Stage ')+(r.stage||'—')+'</button><button data-remove>'+(ar?'حذف':'Delete')+'</button></div>'+
+ '<details><summary>'+r.points.length+' '+(ar?'نقاط':'points')+'</summary><div dir="ltr">'+r.points.map((p,j)=>(j+1)+' · '+p.join(' , ')).join('<br>')+'</div></details></div>';
+ const find=s=>mini.querySelector(s);
+ find('[data-close]').onclick=closePlot;
+ if(group.length>1)find('[data-next]').onclick=()=>focusPlot(group,group[(i+1)%group.length],center,path);
+ find('[data-share]').onclick=()=>shareLocation({name:r.plot,lat:center.lat,lng:center.lng});
+ find('[data-more]').onclick=ev=>{const more=find('.pcMore');more.hidden=!more.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!more.hidden))};
+ find('[data-note]').onclick=()=>openNotesModal({id:'pdf',name:r.plot,notes:r.notes,pdf:r});
+ find('[data-stage]').onclick=()=>openStageModal({id:'pdf',name:r.plot,stage:r.stage,pdf:r});
+ find('[data-remove]').onclick=()=>removePDF(r);
+ find('.pdToggle').onclick=ev=>togglePDF(r,ev.currentTarget);
+ mini.hidden=false;
+ corners=L.layerGroup().addTo(map);
+ path.forEach((p,j)=>L.circleMarker(p,{radius:4,weight:2,color:'#fff',fillColor:r.done?'#7024b5':'#006764',fillOpacity:1,interactive:false}).bindTooltip(String(j+1),{permanent:true,direction:'top',offset:[0,-4],className:'vertexTag'}).addTo(corners));
+ const wrap=document.getElementById('mapWrap');
+ wrap.scrollIntoView({behavior:'smooth',block:'start'});
+ map.fitBounds(path,{paddingTopLeft:[38,31],paddingBottomRight:[62,mini.offsetHeight+22],maxZoom:22,animate:false});
 }
 function fit(){
- if(shown.length)map.fitBounds(shown.flatMap(x=>x.path),{padding:[35,35],maxZoom:19});
+ const all=shown.flatMap(x=>x.path).concat(manualJobs(true).map(t=>[t.lat,t.lng]));
+ if(currentView==='transactions'&&all.length)map.fitBounds(all,{padding:[36,36],maxZoom:18});
 }
+function counts(){
+ const filtered=shown.flatMap(x=>x.group);
+ return [filtered.filter(r=>!r.done).length,filtered.filter(r=>r.done).length];
+}
+
+
 // Export the entire selected workday in the original UTM grid, in table order.
 function gpsText(records){
- const plots=new Map(),lines=[];
- const format=n=>{
-  const [whole,frac='']=String(n).split('.');
-  return whole+'.'+frac.padEnd(3,'0');
- };
- for(const r of records.slice().sort((a,b)=>a.plot.localeCompare(b.plot,'en',{numeric:true}))){
-  if(valid(r)||!r.points.every(p=>p.length===2&&p.every(Number.isFinite)))
-    throw Error('راجع إحداثيات القطعة '+r.plot+' قبل التصدير.');
-  const signature=JSON.stringify(r.points);
-  if(plots.has(r.plot)){
-   if(plots.get(r.plot)!==signature)
-     throw Error('توقّف التصدير لأن القطعة '+r.plot+' لها جدولان مختلفان. راجع المعاملتين لتجنّب تكرار أسماء النقاط بإحداثيات مختلفة.');
-   continue;
-  }
-  plots.set(r.plot,signature);
-  r.points.forEach(([e,n],i)=>lines.push(r.plot+'.'+(i+1)+','+format(e)+','+format(n)));
+ const all=transactions.filter(isTodayJob);
+ for(const r of records){
+  if(valid(r))throw Error('راجع القطعة '+r.plot);
+  r.points.forEach(([easting,northing],i)=>all.push({name:r.plot+'.'+(i+1),easting,northing}));
  }
- return {text:lines.join('\r\n')+'\r\n',count:lines.length,plots:plots.size};
+ return pointText(all);
 }
 function updateExport(){
- el('Export').disabled=busy||syncing||!rows.length;
+ el('Export').disabled=busy||syncing||!el('Day').value||(!rows.length&&!transactions.some(isTodayJob));
 }
 el('Export').onclick=()=>{
- if(busy||syncing||!rows.length||rows.some(r=>r.batch!==scope()))return;
+ if(busy||syncing||rows.some(r=>r.batch!==scope()))return;
  const feedback=el('ExportInfo');
  try{
   const result=gpsText(rows);
@@ -1656,9 +1733,10 @@ el('Export').onclick=()=>{
 };
 
 
-function draw(zoom=false){
+function draw(zoom=false,fromManual=false){
  updateExport();
- if(currentView!=='pdf')return;
+ if(currentView!=='transactions'||!layer)return;
+ closePlot();
  layer.clearLayers();map.closePopup();shown=[];
  const q=normal(el('Search').value).toLowerCase(),list=el('List');
  list.replaceChildren();
@@ -1680,45 +1758,26 @@ function draw(zoom=false){
  for(const group of groups.values()){
   const r=group[0],path=r.points.map(([x,y])=>utmToLatLng(x,y));
   const stats=totals.get(parcelKey(r)),finished=stats.done===stats.count;
-  const polygon=L.polygon(path,{color:finished?'#7626c5':'#03695f',weight:3,fillColor:finished?'#ab57fc':'#2dd4bf',fillOpacity:finished ? .52 : .36}).addTo(layer);
+  const polygon=L.polygon(path,{bubblingMouseEvents:false,color:finished?'#7626c5':'#03695f',weight:3,fillColor:finished?'#ab57fc':'#2dd4bf',fillOpacity:finished ? .52 : .36}).addTo(layer);
   const center=polygon.getCenter();
   const marker=L.marker(center,{title:r.plot,icon:L.divIcon({className:'pdPin'+(finished?' pdFinished':stats.done?' pdMixed':''),iconSize:[64,30],html:'<span>'+ (finished?'✓ ':stats.done?stats.done+'/'+stats.count+' · ':'')+esc(r.plot)+'</span>'})}).addTo(layer);
-  let selected=null;
-  const popup=()=>{
-   const box=document.createElement('div');
-   box.style.cssText='max-height:235px;overflow:auto';
-   const order=selected?[selected,...group.filter(x=>x!==selected)]:group;
-   selected=null;
-   box.innerHTML=order.map(x=>details(x,center)).join('<hr>');
-   box.querySelectorAll('.pdToggle').forEach((btn,i)=>btn.onclick=ev=>{
-    ev.stopPropagation();togglePDF(order[i],btn);
-   });
-   return box;
-  };
-  marker.bindPopup(popup,{maxWidth:290,minWidth:220});polygon.bindPopup(popup,{maxWidth:290,minWidth:220});
-  shown.push({path,marker});
+  const open=()=>focusPlot(group,group[0],center,path);
+  marker.on('click',open);polygon.on('click',open);
+  shown.push({path,marker,group});
   for(const item of group){
+    if(activeTab!=='all'&&!!item.done!==(activeTab==='done'))continue;
     const line=document.createElement('div');line.className='pdRow pdItem'+(item.done?' pdFinished':'');
-    line.innerHTML='<button><span class="pdSummary"><b>قطعة '+esc(item.plot)+'</b> '+esc(item.area)+'<br><small>'+esc(item.contractor||item.file)+'</small></span>'+(item.done?'<br><span class="pdBadge">✓ منتهية</span>':'')+'</button>'+
+    line.innerHTML='<button><span class="pdSummary"><span class="sourcePDF">PDF</span> <b>قطعة '+esc(item.plot)+'</b> '+esc(item.area)+'<br><small>'+esc(item.contractor||item.file)+'</small></span>'+(item.done?'<br><span class="pdBadge">✓ منتهية</span>':'')+'</button>'+
     (item.tel?'<a class="pdCall" dir="ltr" href="tel:'+item.tel+'">'+item.tel+'</a>':'')+'<button aria-label="حذف المعاملة">×</button>';
-    line.firstChild.onclick=()=>{map.fitBounds(path,{padding:[42,42],maxZoom:20,animate:false});selected=item;marker.openPopup();document.getElementById('mapWrap').scrollIntoView({behavior:'smooth'})};
+    line.firstChild.onclick=()=>focusPlot(group,item,center,path);
     line.lastChild.disabled=busy;
-    line.lastChild.onclick=async()=>{
-      if(!busy&&await askConfirm('حذف معاملة القطعة '+item.plot+'؟')){
-        if(item.batch!==scope())return;await records('readwrite',s=>s.put(deleted(item)));el('ExportInfo').textContent='';rows=rows.filter(x=>x.key!==item.key);draw();sync();
-      }
-    };
+    line.lastChild.onclick=()=>removePDF(item);
     list.append(line);
   }
  }
- const count=el('Count'),done=Array.from(groups.values()).reduce((n,group)=>n+group.filter(r=>r.done).length,0);
  el('Clear').hidden=!rows.length;
- count.textContent=q?(lang==='ar'?'نتائج البحث ':'Matches ')+list.childElementCount+(lang==='ar'?' من ':' of ')+rows.length:totals.size+(lang==='ar'?' قطعة · ':' plots · ')+rows.length+(lang==='ar'?' معاملة':' jobs');
- const summary=document.createElement('em');
- summary.textContent=(lang==='ar'?'منتهية ':'Done ')+done;
- count.append(summary);
- list.classList.toggle('pdEmpty',!groups.size);
- if(!groups.size)list.textContent=rows.length?(lang==='ar'?'لا توجد نتائج':'No matches'):(lang==='ar'?'أضف ملفات اليوم لعرض القطع على الخريطة.':'Add PDFs to show plots on the map.');
+ el('Count').textContent=rows.length?'PDF · '+rows.length:'';
+ if(!fromManual)renderAll(false,true);
  if(zoom)fit();
 }
 async function refresh(zoom=true){
@@ -1734,7 +1793,7 @@ function lock(v){
  el('Progress').hidden=el('Stop').hidden=!v;
 }
 async function ingest(files){
- if(!files.length||busy||!currentUid)return;
+ if(!files.length||busy||!currentUid)return;resetJobFilter();
  if(!el('Day').value){status('اختر تاريخ العمل');return}
  const token=generation,batch=scope();stop=false;lock(true);clearReport();el('Search').value='';
  let added=0,skipped=0,failed=0;
@@ -1791,10 +1850,10 @@ async function ingest(files){
   }
   if(token===generation)status((stop?'توقف الاستيراد · ':'')+'أُضيفت '+added+' · مكررة أو متخطاة '+skipped+' · تعذّرت قراءة '+failed);
  }catch(e){status('تعذّر تجهيز الاستيراد. تحقق من الإنترنت والتخزين المحلي. '+e.message)}
- finally{worker?.destroy();lock(false);if(token===generation){await refresh();sync();if(added&&currentView==="pdf")document.getElementById("mapWrap").scrollIntoView({behavior:"smooth"})}}
+ finally{worker?.destroy();lock(false);if(token===generation){await refresh();sync();if(added&&currentView==="transactions")document.getElementById("mapWrap").scrollIntoView({behavior:"smooth"})}}
 }
-el('Tab').onclick=()=>switchView('pdf');
-el('Day').onchange=()=>{clearReport();el('State').removeAttribute('data-ok');el('State').textContent='';el('Search').value='';refresh().then(sync)};
+document.getElementById('tabAll').onclick=()=>{activeTab='all';renderAll(false)};
+el('Day').onchange=()=>{resetJobFilter();selectedIds.clear();clearReport();el('State').removeAttribute('data-ok');el('State').textContent='';el('Search').value='';refresh().then(sync)};
 el('Add').onclick=()=>el('Files').click();
 el('Files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';ingest(files)};
 el('Stop').onclick=()=>stop=true;
@@ -1808,23 +1867,115 @@ el('Clear').onclick=async()=>{
  clearReport();await refresh();sync();
 };
 function view(on){
- document.getElementById('pdfView').style.display=on?'block':'none';
- el('Tab').classList.toggle('active',on);
+ closePlot();
  if(on){if(!layer)layer=L.layerGroup();layer.addTo(map);refresh().then(sync)}
  else if(layer)map.removeLayer(layer);
 }
 function reset(){
  generation++;sequence++;stop=true;rows=[];shown=[];layer?.clearLayers();el('Check').close('skip');
  el('Day').value=day();el('Search').value='';el('List').replaceChildren();el('State').textContent='';clearReport();
- if(currentView==='pdf')switchView('transactions');
+ closePlot();if(layer)map.removeLayer(layer);transactions=[];resetJobFilter();document.getElementById('includePast').checked=false;
 }
-return {view,fit,reset};
+return {view,fit,reset,draw,counts,updateExport,closePlot,editPDF};
 })();
+
+
+function manualJobs(search=false){
+ const date=document.getElementById('pdDay').value;
+ const q=search?document.getElementById('pdSearch').value.trim().toLowerCase():'';
+ const history=document.getElementById('includePast').checked;
+ return transactions.filter(t=>(!t.createdAt||t.createdAt===date||history)&&(!q||[t.name,t.notes,t.easting,t.northing].join(' ').toLowerCase().includes(q)));
+}
+function isTodayJob(t){return !t.createdAt||t.createdAt===document.getElementById('pdDay').value}
+function resetJobFilter(){
+ activeTab='all';document.getElementById('pdSearch').value='';
+}
+function pointText(points){
+ const ids=new Map(),auto=new Map();
+ const number=n=>{const [a,b='']=String(n).split('.');return a+'.'+b.padEnd(3,'0')};
+ for(const p of points){
+  const match=String(p.name||'').trim().match(/^(.+)\.(\d+)$/);
+  const plot=(match?match[1]:String(p.name||'')).trim().replace(/\s+/g,'_');
+  if(!plot||/[,;\r\n]/.test(plot)||!Number.isFinite(p.easting)||!Number.isFinite(p.northing))throw Error('راجع رقم القطعة وإحداثياتها قبل التصدير.');
+  const seq=match?match[2]:(auto.get(plot)||0)+1;
+  if(!match)auto.set(plot,seq);
+  const id=plot+'.'+seq,coords=number(p.easting)+','+number(p.northing);
+  if(ids.has(id)&&ids.get(id)!==coords)throw Error('رقم النقطة '+id+' مكرر بإحداثيات مختلفة. راجع البيانات قبل التصدير.');
+  ids.set(id,coords);
+ }
+ if(!ids.size)throw Error('لا توجد نقاط للتصدير');
+ const ordered=Array.from(ids.keys()).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+ return {text:ordered.map(k=>k+','+ids.get(k)).join('\r\n')+'\r\n',count:ids.size,plots:new Set(ordered.map(k=>k.slice(0,k.lastIndexOf('.')))).size};
+}
+function enableToolHints(){
+ const hint=document.getElementById('mapHint');
+ function hide(){hint.hidden=true}
+ for(const b of document.querySelectorAll('#mapWrap .map-fab, .leaflet-control-layers-toggle')){
+  let timer,pressed=false;
+  b.addEventListener('keydown',()=>{pressed=false});
+  const cancel=()=>clearTimeout(timer);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   cancel();hide();pressed=false;
+   b.setPointerCapture?.(e.pointerId);
+   timer=setTimeout(()=>{
+    pressed=true;hint.textContent=b.classList.contains('leaflet-control-layers-toggle')?(lang==='ar'?'تغيير خريطة الأساس':'Change basemap'):b.getAttribute('aria-label')||b.title;
+    const box=b.getBoundingClientRect(),base=document.getElementById('mapWrap').getBoundingClientRect();
+    const left=box.left-base.left<base.width/2;
+    hint.style.left=left?(box.right-base.left+6)+'px':'auto';
+    hint.style.right=left?'auto':(base.right-box.left+6)+'px';
+    hint.style.top=(box.top-base.top+3)+'px';hint.hidden=false;
+   },480);
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>{
+   cancel();if(pressed)timer=setTimeout(()=>{pressed=false;hide()},1550);
+  });
+  b.addEventListener('click',e=>{
+   if(pressed){e.preventDefault();e.stopImmediatePropagation();pressed=false}
+   else hide();
+  },true);
+ }
+}
+document.getElementById('includePast').onchange=()=>{selectedIds.clear();renderAll()};
+document.getElementById('manualEntry').onclick=()=>{
+ const form=document.getElementById('advAdd');form.open=!form.open;
+ if(form.open){form.scrollIntoView({block:'nearest'});document.getElementById('inpName').focus()}
+};
+document.getElementById('computerEntry').onclick=()=>document.getElementById('jobFiles').click();
+document.getElementById('jobFiles').onchange=async e=>{
+ const files=Array.from(e.target.files);e.target.value='';
+ if(!files.length)return;
+ const user=currentUid,day=document.getElementById('pdDay').value;
+ const info=document.getElementById('pdStatus');
+ try{
+  const input=[];
+  for(const file of files){
+   const lines=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/);
+   for(let i=0;i<lines.length;i++){
+    const line=lines[i].trim();if(!line)continue;
+    const cols=line.split(/[,;\t]/).map(v=>v.trim().replace(/^"(.*)"$/,'$1'));
+    if(i===0&&/^(easting|east|e)$/i.test(cols.length===2?cols[0]:cols[1]))continue;
+    const [name,x,y,stage]=cols.length===2?['',...cols]:cols;
+    if(cols.length<2||cols.length>4||![x,y].every(c=>/^\d+(?:\.\d+)?$/.test(c))||stage&&!/^[1-5]$/.test(stage))throw Error(file.name+' · راجع السطر '+(i+1)+' · Plot.Point,E,N');
+    const built=buildTransaction(name||'P'+(transactions.length+input.length+1),x,y,stage||1);
+    if(built.error)throw Error(file.name+' · '+(i+1)+' · '+built.error);
+    input.push({...built.transaction,source:'file',createdAt:day});
+   }
+  }
+  if(!input.length)throw Error('لا توجد نقاط في الملف');
+  if(user!==currentUid||day!==document.getElementById('pdDay').value)return;
+  const old=new Set(transactions.filter(isTodayJob).map(t=>JSON.stringify([t.name,t.easting,t.northing])));
+  const added=input.filter(t=>{const k=JSON.stringify([t.name,t.easting,t.northing]);if(old.has(k))return false;old.add(k);return true});
+  if(added.length){transactions.push(...added);resetJobFilter();await saveTransactions();renderAll()}
+  info.textContent='أضيفت '+added.length+' نقطة من الكمبيوتر · مكررة '+(input.length-added.length);
+ }catch(err){info.textContent=err.message}
+};
 
 
 function initMap(){
   document.getElementById('map').innerHTML = ''; // إزالة نص التحميل قبل تهيئة الخريطة
-  map = L.map('map', { zoomControl: true, rotate: true, rotateControl: false, touchRotate: true, maxZoom: 25, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 80 }).setView([25.35, 55.4], 11); // مركز تقريبي على الشارقة
+  map = L.map('map', { zoomControl: false, rotate: true, rotateControl: false, touchRotate: true, maxZoom: 25, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 80 }).setView([25.35, 55.4], 11); // مركز تقريبي على الشارقة
 
   const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 25, maxNativeZoom: 19,
@@ -1868,11 +2019,12 @@ function initMap(){
   map.on('click', onMapClickDraw);
   map.on('click', onMapClickElev);
   map.on('popupclose', function(){ if(elevPickMarker){ map.removeLayer(elevPickMarker); elevPickMarker = null; } });
-  setupLongPress();
+  setupLongPress();enableToolHints();
+  map.on('click popupopen',dailyPDF.closePlot);
   map.on('moveend', refreshDrawTexts);
 
   map.on('zoomend', function(){
-    if(transactions.length > 0){ renderAll(false); }
+    if(transactions.length > 0&&currentView==='transactions'){ renderAll(false,true); }
   });
 
   map.on('rotate', function(){
@@ -1998,16 +2150,6 @@ async function saveTransactions(waitCloud){
   if(waitCloud) return p;
 }
 
-function renderStageLegend(){
-  const wrap = document.getElementById('stageLegend');
-  wrap.innerHTML = Object.keys(STAGE_COLORS).map(function(stage){
-    return '<span style="display:flex; align-items:center; gap:5px; color:var(--text);">' +
-      '<span style="width:18px; height:18px; border-radius:50%; background:' + STAGE_COLORS[stage] + '; color:' + STAGE_INK[stage] + '; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; font-family:\'JetBrains Mono\', monospace;">' + stage + '</span>' +
-      STAGE_LABELS[stage] +
-      '</span>';
-  }).join('');
-}
-
 function updateSelectionButtons(){
   const delBtn = document.getElementById('btnDeleteSelected');
   const cancelBtn = document.getElementById('btnCancelSelect');
@@ -2026,7 +2168,8 @@ function updateSelectionButtons(){
   }
 }
 
-function renderAll(fitView){
+function renderAll(fitView,skipPDF=false){
+  if(!skipPDF){dailyPDF.draw(false,true);document.getElementById('pdExportInfo').textContent=''}
   if(fitView === undefined) fitView = true;
   markersLayer.clearLayers();
   linesLayer.clearLayers();
@@ -2034,10 +2177,10 @@ function renderAll(fitView){
   const emptyEl = document.getElementById('empty');
   listEl.innerHTML = '';
 
-  renderStageLegend();
+
   updateSelectionButtons();
 
-  const visible = transactions.slice();
+  const visible = manualJobs(true);
 
   if(transactions.length === 0){
     emptyEl.style.display = 'block';
@@ -2123,7 +2266,7 @@ function renderAll(fitView){
     const seenGroups = {};
 
     visible.forEach(function(t){
-      const matchesTab = (activeTab === 'done') ? t.done : !t.done;
+      const matchesTab = activeTab==='all'||(activeTab==='done'?t.done:!t.done);
       if(!matchesTab) return;
       itemsShown++;
 
@@ -2140,7 +2283,7 @@ function renderAll(fitView){
         '<div style="display:flex; align-items:flex-start; gap:8px;">' +
           checkboxHtml +
           '<div class="info">' +
-            '<div class="name"><span class="stage-badge" style="background:' + pointColor(t) + '; color:' + pointInk(t) + ';">' + (t.stage || 1) + '</span><span class="status-dot ' + (t.done ? 'dot-done' : 'dot-pending') + '"></span>' + escapeHtml(t.name) + '</div>' +
+            '<div class="name"><span class="originLabel">'+(t.source==='file'?'TXT':(lang==='ar'?'يدوي':'Manual'))+'</span> <span class="stage-badge" style="background:' + pointColor(t) + '; color:' + pointInk(t) + ';">' + (t.stage || 1) + '</span><span class="status-dot ' + (t.done ? 'dot-done' : 'dot-pending') + '"></span>' + escapeHtml(t.name) + '</div>' +
             '<div class="coords">E: ' + t.easting + '&nbsp;&nbsp;N: ' + t.northing + '</div>' +
             '<div class="coords">' + (t.createdAt || tr('no_date')) + '</div>' +
             (t.notes ? '<div style="font-size:12px; color:var(--text); margin-top:4px; direction:' + (lang==='ar'?'rtl':'ltr') + ';">' + escapeHtml(t.notes.length > 60 ? t.notes.slice(0, 60) + '…' : t.notes) + '</div>' : '') +
@@ -2198,25 +2341,26 @@ function renderAll(fitView){
     }).addTo(linesLayer);
   });
 
-  if(currentView==='transactions' && bounds.length > 0 && fitView){
-    map.fitBounds(bounds, { padding: [30,30], maxZoom: 16 });
-  }
-
   // العدد بالأراضي: كل النقاط التي تحمل نفس الرقم الأول في الاسم = أرض/معاملة واحدة
   const doneLands = new Set(), pendingLands = new Set();
   visible.forEach(function(x){ (x.done ? doneLands : pendingLands).add(groupKeyOf(x)); });
-  const doneCount = doneLands.size;
-  const pendingCount = pendingLands.size;
+  const [pdfPending,pdfDone]=dailyPDF.counts();
+  const doneCount = doneLands.size+pdfDone;
+  const pendingCount = pendingLands.size+pdfPending;
+  const all=document.getElementById('tabAll');
+  all.textContent=(lang==='ar'?'الكل':'All')+' ('+(pendingCount+doneCount)+')';
+  all.classList.toggle('active',activeTab==='all');
 
   document.getElementById('tabPending').textContent = tr('tab_pending') + ' (' + pendingCount + ')';
   document.getElementById('tabDone').textContent = tr('tab_done') + ' (' + doneCount + ')';
   document.getElementById('tabPending').classList.toggle('active', activeTab === 'pending');
   document.getElementById('tabDone').classList.toggle('active', activeTab === 'done');
 
-  if(visible.length > 0 && itemsShown === 0){
-    emptyEl.style.display = 'block';
-    emptyEl.textContent = activeTab === 'done' ? tr('empty_done') : tr('empty_tab');
-  }
+  const noItems=!itemsShown&&!document.getElementById('pdList').childElementCount;
+  emptyEl.style.display=noItems?'block':'none';
+  emptyEl.textContent=activeTab==='all'?(lang==='ar'?'لا توجد معاملات مطابقة. أضف PDF أو نقاطاً يدوياً أو من ملف.':'No jobs. Add a PDF, enter a point or import a file.'):activeTab==='done'?tr('empty_done'):tr('empty_tab');
+  dailyPDF.updateExport();
+  if(fitView&&currentView==='transactions')dailyPDF.fit();
 }
 
 function escapeHtml(str){
@@ -2256,7 +2400,7 @@ function buildTransaction(name, eVal, nVal, stageVal){
       lng: latlng.lng,
       done: false,
       stage: stage,
-      createdAt: todayStr()
+      createdAt: document.getElementById('pdDay').value||todayStr()
     }
   };
 }
@@ -2273,7 +2417,7 @@ async function addTransaction(){
   const result = buildTransaction(name, eVal, nVal, stageVal);
   if(result.error){ showError(result.error); return; }
 
-  transactions.push(result.transaction);
+  resetJobFilter();transactions.push(result.transaction);document.getElementById('advAdd').open=false;
   await saveTransactions();
   renderAll();
 
@@ -2325,7 +2469,7 @@ async function bulkAddTransactions(){
   });
 
   if(newOnes.length > 0){
-    transactions = transactions.concat(newOnes);
+    resetJobFilter();transactions = transactions.concat(newOnes);
     await saveTransactions();
     renderAll();
     document.getElementById('bulkInput').value = '';
@@ -2344,7 +2488,7 @@ function toggleDoneWithGroup(t){
   const newState = t.done;
   const gKey = groupKeyOf(t);
   transactions.forEach(function(x){
-    if(x.id !== t.id && groupKeyOf(x) === gKey){ x.done = newState; }
+    if(x.createdAt===t.createdAt&&x.id !== t.id && groupKeyOf(x) === gKey){ x.done = newState; }
   });
 }
 
@@ -2375,10 +2519,10 @@ document.getElementById('list').addEventListener('click', async function(e){
   }
 });
 
-let stageEditingId = null;
+let stageEditingId=null,stagePDF=null,notePDF=null;
 
 function openStageModal(t){
-  stageEditingId = t.id;
+  stageEditingId=t.id;stagePDF=t.pdf||null;
   document.getElementById('stageModalName').textContent = t.name;
   document.getElementById('stageModalSelect').value = String(t.stage || 1);
   document.getElementById('stageModal').style.display = 'flex';
@@ -2396,14 +2540,18 @@ document.getElementById('stageModal').addEventListener('click', function(e){
 });
 
 document.getElementById('btnStageSave').addEventListener('click', async function(){
-  if(!stageEditingId) return;
+  if(!stageEditingId)return;
+  if(stagePDF){
+   const r=stagePDF,stage=Number(document.getElementById('stageModalSelect').value);
+   closeStageModal();await dailyPDF.editPDF(r,{stage});return;
+  }
   const t = transactions.find(x => x.id === stageEditingId);
   if(!t){ closeStageModal(); return; }
   const val = parseInt(document.getElementById('stageModalSelect').value, 10);
   const newStage = (val >= 1 && val <= 5) ? val : 1;
   const gKey = groupKeyOf(t);
   transactions.forEach(function(x){
-    if(groupKeyOf(x) === gKey){ x.stage = newStage; }
+    if(x.createdAt===t.createdAt&&groupKeyOf(x) === gKey){ x.stage = newStage; }
   });
   closeStageModal();
   await saveTransactions();
@@ -2413,7 +2561,7 @@ document.getElementById('btnStageSave').addEventListener('click', async function
 let notesEditingId = null;
 
 function openNotesModal(t){
-  notesEditingId = t.id;
+  notesEditingId=t.id;notePDF=t.pdf||null;
   document.getElementById('notesModalName').textContent = t.name;
   document.getElementById('notesModalText').value = t.notes || '';
   document.getElementById('notesModal').style.display = 'flex';
@@ -2432,7 +2580,11 @@ document.getElementById('notesModal').addEventListener('click', function(e){
 });
 
 document.getElementById('btnNotesSave').addEventListener('click', async function(){
-  if(!notesEditingId) return;
+  if(!notesEditingId)return;
+  if(notePDF){
+   const r=notePDF,notes=document.getElementById('notesModalText').value.trim();
+   closeNotesModal();await dailyPDF.editPDF(r,{notes});return;
+  }
   const t = transactions.find(x => x.id === notesEditingId);
   if(!t){ closeNotesModal(); return; }
   const val = document.getElementById('notesModalText').value.trim();
@@ -2461,17 +2613,17 @@ document.getElementById('tabDone').addEventListener('click', function(){
 });
 
 document.getElementById('btnMarkAllDone').addEventListener('click', async function(){
-  if(transactions.length === 0) return;
-  if(!(await askConfirm(tn('confirm_mark_all', transactions.length)))) return;
-  transactions.forEach(function(t){ t.done = true; });
+  const targets=transactions.filter(isTodayJob);
+  if(!targets.length||!await askConfirm(tn('confirm_mark_all',targets.length)))return;
+  targets.forEach(t=>t.done=true);
   await saveTransactions();
   renderAll(false);
 });
 
 document.getElementById('btnDeleteAll').addEventListener('click', async function(){
-  if(transactions.length === 0) return;
-  if(!(await askConfirm(tn('confirm_delete_all', transactions.length)))) return;
-  transactions = [];
+  const ids=new Set(transactions.filter(isTodayJob).map(t=>t.id));
+  if(!ids.size||!await askConfirm(tn('confirm_delete_all',ids.size)))return;
+  transactions=transactions.filter(t=>!ids.has(t.id));
   selectMode = false;
   selectedIds.clear();
   const cloudPromise = saveTransactions(true);
@@ -2480,26 +2632,6 @@ document.getElementById('btnDeleteAll').addEventListener('click', async function
   if(cloudOk === false){ showMapWarning(tr('err_delete_cloud')); }
 });
 
-document.getElementById('btnExportExcel').addEventListener('click', function(){
-  if(transactions.length === 0){
-    showMapWarning(tr('no_transactions_export'));
-    return;
-  }
-  const rows = transactions.map(function(t){
-    return {
-      [tr('xls_name')]: t.name,
-      [tr('xls_stage')]: t.stage || 1,
-      [tr('xls_date')]: t.createdAt || '',
-      [tr('xls_easting')]: t.easting,
-      [tr('xls_northing')]: t.northing,
-      [tr('xls_notes')]: t.notes || ''
-    };
-  });
-  const ws = XLSX.utils.json_to_sheet(rows);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, tr('xls_sheet'));
-  XLSX.writeFile(wb, tr('xls_file'));
-});
 document.getElementById('btnSelectMode').addEventListener('click', function(){
   selectMode = true;
   selectedIds.clear();
@@ -2634,48 +2766,8 @@ document.getElementById('btnMyLocation').addEventListener('click', function(){
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
 });
 
-document.getElementById('btnNearest').addEventListener('click', function(){
-  if(transactions.length === 0){
-    showMapWarning(tr('no_transactions_yet'));
-    return;
-  }
-  if(!navigator.geolocation){
-    showMapWarning(tr('no_geo_support'));
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(function(pos){
-    const lat = pos.coords.latitude, lng = pos.coords.longitude;
-    const candidates = transactions.slice();
-    let nearest = null, minD = Infinity;
-    candidates.forEach(function(t){
-      const d = distanceMeters(lat, lng, t.lat, t.lng);
-      if(d < minD){ minD = d; nearest = t; }
-    });
-    if(!nearest){
-      showMapWarning(tr('no_transactions_filter'));
-      return;
-    }
-    const dir = bearingToArabicDir(bearingDegrees(lat, lng, nearest.lat, nearest.lng));
-    const distText = minD >= 1000 ? (minD / 1000).toFixed(2) + ' ' + tr('km') : Math.round(minD) + ' ' + tr('unit_m');
-    showNearestResult(nearest, distText, dir);
-  }, function(err){
-    showMapWarning(geoErrorMessage(err));
-  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
-});
-
-document.getElementById('btnResetNorth').addEventListener('click', function(){
-  try{
-    if(typeof map.setBearing === 'function'){
-      map.setBearing(0);
-    }
-  }catch(e){
-    // الإضافة قد لا تدعم هذه الدالة في كل الحالات — تجاهل بصمت
-  }
-});
-
 document.getElementById('btnZoomExtent').addEventListener('click', function(){
-  if(currentView==='pdf'){dailyPDF.fit();return}
+
   if(currentView === 'survey'){ svFitAll(); return; }
   if(currentView === 'drawing'){
     if(drawBounds){ map.fitBounds(drawBounds, { padding: [30, 30] }); } else { showMapWarning(tr('draw_none_loaded')); }
@@ -2685,29 +2777,8 @@ document.getElementById('btnZoomExtent').addEventListener('click', function(){
     if(elevLayer.getLayers().length > 0){ map.fitBounds(elevLayer.getBounds(), { padding: [30, 30] }); }
     return;
   }
-  if(transactions.length === 0){
-    showMapWarning(tr('no_transactions_extent'));
-    return;
-  }
-  const allBounds = transactions.map(function(t){ return [t.lat, t.lng]; });
-  map.fitBounds(allBounds, { padding: [40, 40], maxZoom: 18 });
+  dailyPDF.fit();
 });
-
-function showNearestResult(t, distText, dir){
-  let el = document.getElementById('nearestBanner');
-  if(!el){
-    el = document.createElement('div');
-    el.id = 'nearestBanner';
-    el.style.cssText = 'background:var(--surface); color:var(--text); border-bottom:1px solid var(--border); border-inline-start:4px solid var(--accent); padding:10px 16px; font-size:13px; line-height:1.6; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;';
-    document.getElementById('mapWrap').append(el);
-  }
-  el.innerHTML =
-    '<span>' + tr('nearest_result') + ' <b>' + escapeHtml(t.name) + '</b> — ' + tr('nearest_dist') + ' ' + distText + ' ' + tr('nearest_dir') + ' ' + dir + '</span>' +
-    '<button class="btn-small" style="background:var(--accent); color:var(--accent-ink);" id="btnGoNearest">' + tr('btn_go_there') + '</button>';
-  document.getElementById('btnGoNearest').addEventListener('click', function(){
-    map.setView([t.lat, t.lng], 18);
-  });
-}
 
 function elevGradientColor(t){
   // t من 0 إلى 1: أزرق (منخفض) -> أخضر -> أصفر -> أحمر (مرتفع)
@@ -2928,7 +2999,7 @@ async function switchView(view){
   const viewD = document.getElementById('drawingView');
   const viewS = document.getElementById('surveyView');
   const btnS = document.getElementById('viewTabSurvey');
-  const btnNearestEl = document.getElementById('btnNearest');
+
 
   // إعادة ضبط كل شيء ثم إظهار ما يخص التبويب المطلوب
   ELEVATION_AREAS.forEach(function(area){
@@ -2951,10 +3022,9 @@ async function switchView(view){
   if(drawPickMarker){ map.removeLayer(drawPickMarker); drawPickMarker = null; }
   if(elevPickMarker){ map.removeLayer(elevPickMarker); elevPickMarker = null; }
   map.closePopup();
-  if(btnNearestEl) btnNearestEl.style.display = (view === 'transactions') ? 'flex' : 'none';
 
-  dailyPDF.view(view==='pdf');
-  if(view==='pdf'){currentElevKey=null;return}
+
+  dailyPDF.view(view==='transactions');
   if(view === 'transactions'){
     currentElevKey = null;
     btnT.classList.add('active');
@@ -3544,7 +3614,7 @@ async function addLongPressPoint(){
     return;
   }
   lpStageLast = stage;
-  transactions.push(res.transaction);
+  resetJobFilter();transactions.push(res.transaction);
   closeLongPressModal();
   await saveTransactions();
   renderAll(false);
@@ -3558,7 +3628,7 @@ function setupLongPress(){
     pointers++;
     if(ev.pointerType === 'mouse') return; // الفأرة: زر الماوس الأيمن (contextmenu)
     if(pointers > 1){ cancel(); return; }  // قرص بإصبعين = تكبير وليس ضغطاً مطوّلاً
-    if(ev.target && ev.target.closest && ev.target.closest('.leaflet-marker-icon, .leaflet-popup, .leaflet-control')) return;
+    if(ev.target?.closest?.('.leaflet-marker-icon, .leaflet-popup, .leaflet-control, .leaflet-interactive')) return;
     sx = ev.clientX; sy = ev.clientY;
     cancel();
     timer = setTimeout(function(){
@@ -3809,24 +3879,13 @@ document.getElementById('btnSvCancel').addEventListener('click', function(){
 document.getElementById('btnSvDelete').addEventListener('click', function(){
   if(svEditingId) deleteSurveyNote(svEditingId);
 });
-document.getElementById('btnSvExport').addEventListener('click', function(){
-  if(!surveyNotes.length){ showMapWarning(tr('sn_none')); return; }
-  const rows = surveyNotes.slice().sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); }).map(function(n){
-    const r = {};
-    r[tr('xls_land')] = n.land || '';
-    r[tr('xls_elev')] = (n.elev === null || n.elev === undefined) ? '' : n.elev;
-    r[tr('xls_easting')] = n.E;
-    r[tr('xls_northing')] = n.N;
-    r[tr('xls_notes')] = n.note || '';
-    r[tr('xls_date')] = n.createdAt || '';
-    return r;
-  });
-  const ws = XLSX.utils.json_to_sheet(rows);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, tr('sn_xls_sheet'));
-  XLSX.writeFile(wb, tr('sn_xls_file'));
-});
-
+document.getElementById('btnSvExport').onclick=()=>{
+ try{
+  const out=pointText(surveyNotes.slice().sort((a,b)=>a.ts-b.ts).map((n,i)=>({name:n.land||'SV',easting:n.E,northing:n.N})));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.text],{type:'text/plain'}));
+  a.download='Survey_'+todayStr()+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ }catch(e){showMapWarning(e.message)}
+};
 function renderSurveyTab(){
   const wrap = document.getElementById('viewTabs');
   const btn = document.createElement('button');
@@ -3892,7 +3951,7 @@ setInterval(async function(){
 // Workspace navigation uses compact labels and consistent line icons.
 function labelWorkspace(){
  const ar=lang==='ar';
- const labels={pdTab:['ملفات PDF','PDF'],viewTabTransactions:['المعاملات','Jobs'],viewTabDrawing:['الرسومات','Drawings'],viewTabSurvey:['الملاحظات','Notes'],pdAdd:['إضافة PDF','Add PDF'],pdExport:['تصدير TXT','Export TXT'],pdSync:['مزامنة','Sync'],pdClear:['حذف اليوم','Clear day'],pdFit:['عرض النتائج','Show results']};
+ const labels={viewTabTransactions:['المعاملات','Jobs'],viewTabDrawing:['الرسومات','Drawings'],viewTabSurvey:['الملاحظات','Notes'],pdAdd:['إضافة PDF','Add PDF'],pdExport:['تصدير TXT','Export TXT'],pdSync:['مزامنة','Sync'],pdClear:['حذف PDF اليوم','Clear day PDFs'],pdFit:['عرض النتائج','Show results']};
  if(ELEVATION_AREAS.length===1)labels['viewTab_'+ELEVATION_AREAS[0].key]=['المناسيب','Levels'];
  for(const [id,pair] of Object.entries(labels)){
   const b=document.getElementById(id);
@@ -3904,7 +3963,9 @@ function labelWorkspace(){
  document.getElementById('pdSearch').placeholder=ar?'القطعة، المالك، المقاول أو الهاتف':'Plot, owner, contractor or phone';
  document.getElementById('pdfView').dir=ar?'rtl':'ltr';
  document.getElementById('gridBar').title=ar?'إحداثيات مركز الخريطة بالمتر':'Map centre coordinates in metres';
- document.querySelector('.syncHint').textContent=ar?'تتزامن بيانات القطع مع حسابك حسب يوم العمل. تبقى ملفات PDF الأصلية على جهازك.':'Plot data syncs by work date. Original PDFs stay on your device.';
+ document.querySelector('.syncHint').textContent=ar?'ملف TXT يشمل جميع نقاط التاريخ المختار فقط، حتى المنتهية منها.':'TXT includes all points for the selected date, including finished jobs.';
+ document.getElementById('manualEntry').textContent=ar?'＋ يدوي':'+ Manual';
+ document.querySelector('#computerEntry span').textContent=ar?'من الكمبيوتر':'From file';
  const toggle=document.getElementById('btnToggleMap');
  toggle.title=toggle.textContent;
  for(const btn of document.querySelectorAll('.map-fab,#btnHelp,#btnLogout'))btn.setAttribute('aria-label',btn.title);
