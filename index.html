@@ -542,6 +542,53 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #pdList .pointChoices label{display:flex;gap:7px;align-items:center}
 #pdfView .pointChoices input.select-check{width:19px;height:19px;min-height:0;accent-color:var(--accent)}
 .blueSquare{display:inline-block;background:#075ebb;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-inline-end:3px}
+
+/* Shared zoom behaviour. Anchor positions continue to be owned by Leaflet. */
+#map{--pin-scale:1}
+#map .pdPin,#map .svPin{display:grid;place-items:center;pointer-events:none}
+#map .pdPin>span,#map .svPin>.sv-marker{
+ position:absolute;top:50%;left:50%;width:max-content;
+ transform:translate(-50%,-50%) scale(var(--pin-scale));transform-origin:center;pointer-events:auto;
+}
+#map .pdPin>span{max-width:155px;overflow:hidden;text-overflow:ellipsis}
+#map .svPin>.sv-marker{max-width:156px;overflow:hidden;text-overflow:ellipsis;background:#076493;border-radius:7px;padding:4px 7px;border-width:1.5px}
+#map.mapFar .sv-elev+.sv-notetxt{display:none}
+#map.mapFar .sv-notetxt{max-width:75px}
+#map.mapFar .pdPin>span::before{display:none}
+#map .pinFolded,#map .pinStack>*{display:none!important}
+#map .pinStack::after{
+ content:attr(data-total);display:grid;place-items:center;position:absolute;top:50%;left:50%;
+ transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:#123d5c;
+ border:2px solid #fff;color:white;font:700 12px Arial,sans-serif;cursor:pointer;pointer-events:auto;
+ box-shadow:0 0 0 2px #0b95ba85,0 2px 6px #0c2e4755;box-sizing:border-box
+}
+#map .vertexTag{font-size:calc(11px * var(--pin-scale))}
+#pinChoices{position:absolute;z-index:1040;bottom:40px;left:50%;transform:translateX(-50%);width:min(320px,94%);max-height:65%;overflow:auto;background:#fffffff7;box-shadow:0 3px 14px #183a5355;border-radius:10px}
+#pinChoices button{display:block;width:100%;background:transparent;text-align:start;color:var(--text);padding:11px 14px;border-bottom:1px solid var(--border);border-radius:0;overflow-wrap:anywhere}
+#pinChoices button:first-child{position:sticky;top:0;background:var(--navy);color:white;text-align:end}
+#pinChoices button:hover{background:#e6f3ff;color:#034876}
+#pdList{margin-top:8px}
+#pdfView #pdList .pdItem{border:0;border-bottom:1px solid #e2e9ef;border-radius:0;padding:0;margin:0;display:block;background:transparent}
+#pdfView #pdList .pdItem .jobRow{
+ display:grid;grid-template-columns:10px minmax(0,1fr) auto 12px;align-items:center;
+ gap:10px;width:100%;min-height:49px;padding:8px 6px;background:transparent;border:0;
+ font-size:15px;color:var(--text);text-align:start;border-radius:4px
+}
+#pdfView #pdList .pdItem .jobRow:is(:hover,:focus-visible,[aria-expanded=true]){background:#eef6fc}
+#pdList .jobRow::before{content:'';width:9px;height:9px;border-radius:3px;background:#087667}
+#pdList .pointJob .jobRow::before{background:#075ebb}
+#pdList .pdFinished .jobRow::before{background:#7937b9}
+#pdList .jobRow::after{content:'';width:7px;height:7px;border-left:1.7px solid #607b92;border-bottom:1.7px solid #607b92;transform:rotate(45deg);justify-self:center}
+[dir=ltr] #pdList .jobRow::after{transform:rotate(225deg)}
+#pdList .pdSummary{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#pdfView #pdList .jobRow .jobState{color:#536d81;font-size:13px;font-weight:500}
+#pdfView #pdList .pdFinished .jobState{color:#7132aa;font-weight:700}
+#pdList .pdFinished .pdSummary{color:#663a8d;text-decoration-thickness:1.5px}
+#pdfView #pdList .pointChoices{padding:5px 20px}
+#plotMini.revealDetails{max-height:min(340px,calc(100% - 55px))}
+#plotMini.revealDetails .pcMore{max-height:clamp(82px,15dvh,168px);overflow:auto}
+
+
 </style>
 </head>
 <body>
@@ -588,7 +635,7 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
   <!-- تبويبات المناطق (مناسيب) تُضاف هنا تلقائياً من ELEVATION_AREAS عبر الجافاسكربت -->
 </div>
 
-<div id="mapWrap"><div id="plotMini" dir="rtl" hidden></div><div id="mapHint" role="status" hidden></div>
+<div id="mapWrap"><div id="pinChoices" hidden></div><div id="plotMini" dir="rtl" hidden></div><div id="mapHint" role="status" hidden></div>
   <div id="map"><div class="loading" data-i18n="map_loading">جاري تحميل الخريطة...</div></div>
 <div id="mapCross" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path stroke="currentColor" stroke-width="1.6" d="M9 0v6m0 6v6M0 9h6m6 0h6"/></svg></div><div id="gridBar"><b>UTM 40N</b><span id="gridCoords" style="white-space:pre">E —   N —</span><span>WGS 84</span></div>
   <button id="btnToggleMap" class="map-fab" data-i18n="btn_expand_map">تكبير الخريطة</button>
@@ -1465,6 +1512,116 @@ document.getElementById('btnLangAuth').addEventListener('click', function(){
 
 
 // Daily PDF records use a separate Firebase path.
+// Measure rendered labels rather than moving survey coordinates to separate them.
+const mapLabels=(()=>{
+ const sets={transactions:[],survey:[]};
+ const chooser=document.getElementById('pinChoices');
+ let frame=0,vertices=[];
+ function dismiss(){chooser.hidden=true;chooser.replaceChildren()}
+ function openGroup(items){
+  const z=map.getZoom(),max=map.getMaxZoom();
+  const bounds=L.latLngBounds(items.map(x=>x.position));
+  if(z<max&&map.getBoundsZoom(bounds,false,L.point(80,90))>z&&!items.every(x=>x.position.lat===items[0].position.lat&&x.position.lng===items[0].position.lng)){
+   map.fitBounds(bounds,{padding:[40,45],maxZoom:Math.min(max,z+4)});
+   return;
+  }
+  dismiss();
+  const close=document.createElement('button');
+  close.textContent=(lang==='ar'?'إغلاق':'Close')+' ×';close.onclick=dismiss;
+  chooser.append(close);
+  for(const item of items){
+   const button=document.createElement('button');
+   button.textContent=item.label;button.onclick=()=>{dismiss();item.open()};
+   chooser.append(button);
+  }
+  chooser.hidden=false;
+ }
+ function register(view,marker,position,label,open){
+  const item={marker,position,label,open,group:null};
+  sets[view].push(item);
+  marker.on('click',()=>{
+   dismiss();
+   if(item.group?.length>1){dailyPDF.closePlot();openGroup(item.group)}
+   else open();
+  });
+ }
+ function schedule(){
+  if(!frame)frame=requestAnimationFrame(layout);
+ }
+ function reset(view){sets[view]=[];if(view===currentView)dismiss()}
+ function layout(){
+  frame=0;
+  const items=sets[currentView];
+  if(!items||!map)return;
+  const z=map.getZoom();
+  const scale=Math.max(.62,Math.min(1.16,.62+(z-11)*.06));
+  const root=document.getElementById('map');
+  root.style.setProperty('--pin-scale',scale.toFixed(3));
+  root.classList.toggle('mapFar',z<16);
+  const mapRect=root.getBoundingClientRect();
+  if(!mapRect.width)return;
+  const nodes=[];
+  for(const item of items){
+   const node=item.marker.getElement?.();
+   if(!(node instanceof HTMLElement)||!node.firstElementChild)continue;
+   node.classList.remove('pinFolded','pinStack');
+   node.removeAttribute('data-total');
+   node.title=item.label;
+   node.setAttribute('aria-label',item.label);
+   item.group=null;
+   nodes.push({item,node});
+  }
+  // Reserve at least the footprint of the count button, including a touch gap.
+  const boxes=[];
+  for(const {node,item} of nodes){
+   const r=node.firstElementChild.getBoundingClientRect();
+   if(!r.width)continue;
+   const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
+   if(r.right<mapRect.left||r.left>mapRect.right||r.bottom<mapRect.top||r.top>mapRect.bottom)continue;
+   boxes.push({node,item,x,y,w:Math.max(17,r.width/2)+3,h:Math.max(17,r.height/2)+3});
+  }
+  const intersects=(a,b)=>Math.abs(a.x-b.x)<a.w+b.w&&Math.abs(a.y-b.y)<a.h+b.h;
+  // Keep the anchor on-screen even if another label extends beyond the viewport.
+  boxes.sort((a,b)=>Number(b.x>=mapRect.left&&b.x<=mapRect.right&&b.y>=mapRect.top&&b.y<=mapRect.bottom)-Number(a.x>=mapRect.left&&a.x<=mapRect.right&&a.y>=mapRect.top&&a.y<=mapRect.bottom));
+  const kept=[];
+  for(const box of boxes){
+   const anchor=kept.find(a=>intersects(a,box));
+   if(anchor){
+    anchor.item.group.push(box.item);
+    box.node.classList.add('pinFolded');
+   }else{
+    box.item.group=[box.item];kept.push(box);
+   }
+  }
+  for(const {node,item} of kept){
+   const n=item.group.length;
+   if(n<2)continue;
+   node.classList.add('pinStack');node.dataset.total=String(n);
+   node.title=(lang==='ar'?'عرض المواقع المتقاربة':'Show nearby locations')+' ('+n+')';
+   node.setAttribute('aria-label',node.title);
+  }
+  // The selected plot's corner numbers are secondary to its main label.
+  const tags=[];
+  for(const vertex of vertices){
+   const tip=vertex.getTooltip?.()?.getElement?.();
+   if(!(tip instanceof HTMLElement)||!tip.classList.contains('vertexTag'))continue;
+   tip.style.visibility='visible';
+   vertex.setRadius(Math.max(2,4*scale));
+   tags.push(tip);
+  }
+  const labels=tags.map(tip=>{
+   const r=tip.getBoundingClientRect();
+   return {tip,x:r.left+r.width/2,y:r.top+r.height/2,w:r.width/2+2,h:r.height/2+2};
+  });
+  for(const tag of labels){
+   if(kept.some(a=>intersects(a,tag)))tag.tip.style.visibility='hidden';
+   else kept.push(tag);
+  }
+ }
+ return {register,schedule,reset,dismiss,setVertices(points){vertices=points;schedule()}};
+})();
+
+
 const dailyPDF=(()=>{
 const el=id=>document.getElementById('pd'+id), esc=escapeHtml;
 let layer, rows=[],shown=[], db, busy=false, stop=false, generation=0, sequence=0;
@@ -1704,6 +1861,8 @@ let corners;
 const mini=document.getElementById('plotMini');
 function closePlot(){
  mini.hidden=true;mini.replaceChildren();
+ mapLabels.setVertices([]);
+ document.querySelector('#pdList .jobRow[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
  if(corners){corners.clearLayers();map.removeLayer(corners)}
 }
 async function editPDF(item,change){
@@ -1721,8 +1880,9 @@ async function removePDF(item){
  if(busy||!await askConfirm('حذف معاملة PDF للقطعة '+item.plot+'؟')||item.batch!==scope())return;
  await records('readwrite',s=>s.put(deleted(item)));await refresh(false);sync();
 }
-function focusPlot(group,item,center,path){
- closePlot();map.closePopup();
+function focusPlot(group,item,center,path,reveal=false){
+ closePlot();map.closePopup();mapLabels.dismiss();
+ mini.classList.toggle('revealDetails',reveal);
  const ar=lang==='ar',r=item,i=group.indexOf(item);
  const field=(name,img)=>img?'<img src="'+img+'" alt="الاسم من الشهادة">':esc(name||'—');
  const nav='https://www.google.com/maps/dir/?api=1&destination='+center.lat+','+center.lng;
@@ -1739,7 +1899,7 @@ function focusPlot(group,item,center,path){
  '<details><summary>'+r.points.length+' '+(ar?'نقاط':'points')+'</summary><div dir="ltr">'+r.points.map((p,j)=>'<div class="oneCorner"><b>'+esc(String(r.labels?.[j]??j+1))+'</b> '+p.join(' , ')+(r.members?'<div data-corner="'+j+'"></div>':'')+'</div>').join('')+'</div></details></div>';
  const find=s=>mini.querySelector(s);
  find('[data-close]').onclick=closePlot;
- if(group.length>1)find('[data-next]').onclick=()=>focusPlot(group,group[(i+1)%group.length],center,path);
+ if(group.length>1)find('[data-next]').onclick=()=>focusPlot(group,group[(i+1)%group.length],center,path,reveal);
  find('[data-share]').onclick=()=>shareLocation({name:r.plot,lat:center.lat,lng:center.lng});
  find('[data-more]').onclick=ev=>{const more=find('.pcMore');more.hidden=!more.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!more.hidden))};
  find('[data-note]').onclick=()=>openNotesModal(r.members?r.members[0]:{id:'pdf',name:r.plot,notes:r.notes,pdf:r});
@@ -1757,9 +1917,13 @@ function focusPlot(group,item,center,path){
   }
   row.append(actions);
  });
- mini.hidden=false;
+ if(reveal){
+  find('.pcMore').hidden=false;
+  find('[data-more]').setAttribute('aria-expanded','true');
+ }
+ mini.hidden=false;mini.scrollTop=0;
  corners=L.layerGroup().addTo(map);
- if(path.length>1)path.forEach((p,j)=>L.circleMarker(p,{radius:4,weight:2,color:'#fff',fillColor:r.done?'#7024b5':r.members?'#0863bc':'#006764',fillOpacity:1,interactive:false}).bindTooltip(String(r.labels?.[j]??j+1),{permanent:true,direction:'top',offset:[0,-4],className:'vertexTag'}).addTo(corners));
+ if(path.length>1)mapLabels.setVertices(path.map((p,j)=>L.circleMarker(p,{radius:4,weight:2,color:'#fff',fillColor:r.done?'#7024b5':r.members?'#0863bc':'#006764',fillOpacity:1,interactive:false}).bindTooltip(String(r.labels?.[j]??j+1),{permanent:true,direction:'top',offset:[0,-4],className:'vertexTag'}).addTo(corners)));
  const wrap=document.getElementById('mapWrap');
  wrap.scrollIntoView({behavior:'smooth',block:'start'});
  map.fitBounds(path,{paddingTopLeft:[38,31],paddingBottomRight:[62,mini.offsetHeight+22],maxZoom:path.length===1?19:22,animate:false});
@@ -1805,7 +1969,7 @@ function draw(zoom=false,fromManual=false){
  updateExport();
  if(currentView!=='transactions'||!layer)return;
  closePlot();
- layer.clearLayers();map.closePopup();shown=[];
+ mapLabels.reset('transactions');layer.clearLayers();map.closePopup();shown=[];
  const q=normal(el('Search').value).toLowerCase(),list=el('List');
  list.replaceChildren();
  const totals=new Map();
@@ -1839,30 +2003,36 @@ function draw(zoom=false,fromManual=false){
   const prefix=isPointJob?'':finished?'✓ ':stats.done?stats.done+'/'+stats.count+' · ':'';
   const marker=L.marker(center,{title:r.plot,icon:L.divIcon({className:pinClass,iconSize:[64,30],html:'<span>'+prefix+esc(r.plot)+'</span>'})}).addTo(layer);
   const open=()=>focusPlot(group,group.find(x=>activeTab==='all'||!!x.done===(activeTab==='done'))||r,center,path);
-  marker.on('click',open);if(shape)shape.on('click',open);
+  mapLabels.register('transactions',marker,center,r.plot,open);
+  if(shape)shape.on('click',open);
   shown.push({path,marker,group});
   for(const item of group){
     if(activeTab!=='all'&&!!item.done!==(activeTab==='done'))continue;
-    const line=document.createElement('div');line.className='pdRow pdItem'+(item.done?' pdFinished':'');
-    const ar=lang==='ar';
-    const desc=item.members?[ar?(item.points.length===1?'نقطة واحدة':item.points.length===2?'نقطتان':item.points.length+' نقاط'):item.points.length+(item.points.length===1?' point':' points'),item.file,item.notes].filter(Boolean).join(' · '):item.contractor||item.file;
-    line.innerHTML='<button><span class="pdSummary">'+badge(item)+' <b>'+(ar?'قطعة ':'Plot ')+esc(item.plot)+'</b> '+esc(item.area)+'<br><small>'+esc(desc)+'</small></span>'+
-      (item.done?'<br><span class="pdBadge">'+(ar?'✓ منتهية':'✓ Done')+'</span>':'')+'</button>'+
-      (item.tel?'<a class="pdCall" dir="ltr" href="tel:'+item.tel+'">'+item.tel+'</a>':'')+'<button aria-label="'+(ar?'حذف المعاملة':'Delete job')+'">×</button>';
-    line.firstChild.onclick=()=>focusPlot(group,item,center,path);
-    line.lastChild.disabled=busy;
-    line.lastChild.onclick=()=>item.members?removeMembers(item.members):removePDF(item);
+    const line=document.createElement('div');
+    line.className='pdItem'+(item.members?' pointJob':'')+(item.done?' pdFinished':'');
+    const ar=lang==='ar',name=(ar?'قطعة ':'Plot ')+item.plot;
+    const state=item.done?(ar?'✓ منتهية':'✓ Done'):item.partial?(ar?'منجزة جزئياً':'Partial'):(ar?'قيد التنفيذ':'Pending');
+    const row=document.createElement('button');
+    row.type='button';row.className='jobRow';
+    row.setAttribute('aria-controls','plotMini');row.setAttribute('aria-expanded','false');
+    row.innerHTML='<span class="pdSummary">'+esc(name)+'</span><span class="jobState">'+state+'</span>';
+    row.onclick=()=>{
+     if(row.getAttribute('aria-expanded')==='true'){closePlot();return}
+     focusPlot(group,item,center,path,true);row.setAttribute('aria-expanded','true');
+    };
+    line.append(row);
     if(selectMode&&item.members){
      const choices=document.createElement('div');choices.className='pointChoices';
      for(const t of item.members){
       const label=document.createElement('label');label.append(selectPointBox(t),document.createTextNode(t.name));choices.append(label);
      }
-     line.insertBefore(choices,line.lastChild);
+     line.append(choices);
     }
     list.append(line);
   }
  }
  el('Clear').hidden=!rows.length;
+ mapLabels.schedule();
  el('Count').textContent=rows.length?'PDF · '+rows.length:'';
  if(!fromManual)renderAll(false,true);
  if(zoom)fit();
@@ -1959,6 +2129,7 @@ function view(on){
  else if(layer)map.removeLayer(layer);
 }
 function reset(){
+ mapLabels.reset('transactions');mapLabels.reset('survey');mapLabels.dismiss();
  generation++;sequence++;stop=true;rows=[];shown=[];layer?.clearLayers();el('Check').close('skip');
  el('Day').value=day();el('Search').value='';el('List').replaceChildren();el('State').textContent='';clearReport();
  closePlot();if(layer)map.removeLayer(layer);transactions=[];selectMode=false;selectedIds.clear();resetJobFilter();document.getElementById('includePast').checked=false;
@@ -2109,6 +2280,9 @@ function initMap(){
   setupLongPress();enableToolHints();
   map.on('click popupopen',dailyPDF.closePlot);
   map.on('moveend', refreshDrawTexts);
+  map.on('zoomend moveend rotate resize', mapLabels.schedule);
+  map.on('click movestart',mapLabels.dismiss);
+  if(document.fonts)document.fonts.ready.then(mapLabels.schedule);
 
   map.on('rotate', function(){
     const btn = document.getElementById('btnResetNorth');
@@ -2802,7 +2976,7 @@ function refreshElevTabLabels(){
 
 async function switchView(view){
   if(document.getElementById('appRoot').classList.contains('wideMap'))setMapExpanded(false);
-  currentView = view;
+  mapLabels.dismiss();currentView = view;
   if(matchMedia('(max-width:900px)').matches)window.scrollTo(0,0);
   const btnT = document.getElementById('viewTabTransactions');
   const btnD = document.getElementById('viewTabDrawing');
@@ -3624,7 +3798,7 @@ function renderSurvey(){
   const cnt = document.getElementById('svCount');
   if(cnt) cnt.textContent = surveyNotes.length;
   if(svLayer){
-    svLayer.clearLayers();
+    mapLabels.reset('survey');svLayer.clearLayers();
     surveyNotes.forEach(function(n){
       if(typeof n.lat !== 'number' || typeof n.lng !== 'number') return;
       // السطر العلوي = المنسوب بخط كبير، والسطر السفلي = الملاحظة بخط صغير
@@ -3634,10 +3808,12 @@ function renderSurvey(){
       if(hasElev) inner += '<span class="sv-elev">' + parseFloat(Number(n.elev).toFixed(3)) + '</span>';
       if(noteShort) inner += '<span class="sv-notetxt">' + escapeHtml(noteShort) + '</span>';
       if(!inner) inner = n.land ? escapeHtml(String(n.land)) : '•';
-      const m = L.marker([n.lat, n.lng], { icon: L.divIcon({ className: '', html: '<div class="sv-marker">' + inner + '</div>', iconSize: null }), keyboard: false });
-      m.on('click', function(){ openSurveyDialog(svPointOf(n), n); });
-      m.addTo(svLayer);
+      const position={lat:n.lat,lng:n.lng};
+      const label=[n.land,hasElev?n.elev:null,n.note].filter(x=>x!==undefined&&x!==null&&x!=='').join(' · ')||tr('sn_title');
+      const m=L.marker(position,{title:label,icon:L.divIcon({className:'svPin',html:'<div class="sv-marker">'+inner+'</div>',iconSize:[0,0]})}).addTo(svLayer);
+      mapLabels.register('survey',m,position,label,()=>openSurveyDialog(svPointOf(n),n));
     });
+    mapLabels.schedule();
   }
   if(!list) return;
   if(!surveyNotes.length){
