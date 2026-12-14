@@ -610,6 +610,10 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #originalCanvas{display:block;margin:0 auto;background:white}
 
 
+
+#map .pdPin>span{top:calc(50% + var(--dy,0px))}
+#map .pdPin::before{content:"";position:absolute;left:50%;top:calc(50% + var(--start,0px));width:1px;height:var(--leader,0px);background:#07394d;box-shadow:0 0 1px #fff;pointer-events:none}
+#map.mapFar .pdPin>span{min-width:0;padding:3px 5px;border-radius:4px;box-shadow:0 1px 3px #0005}
 </style>
 </head>
 <body>
@@ -1588,7 +1592,8 @@ const mapLabels=(()=>{
   const items=sets[currentView];
   if(!items||!map)return;
   const z=map.getZoom();
-  const scale=Math.max(.62,Math.min(1.16,.62+(z-11)*.06));
+  const plots=currentView==='transactions';
+  const scale=plots?Math.max(.50,Math.min(1.2,.50+(z-10)*.065)):Math.max(.62,Math.min(1.16,.62+(z-11)*.06));
   const root=document.getElementById('map');
   root.style.setProperty('--pin-scale',scale.toFixed(3));
   root.classList.toggle('mapFar',z<16);
@@ -1598,6 +1603,11 @@ const mapLabels=(()=>{
   for(const item of items){
    const node=item.marker.getElement?.();
    if(!(node instanceof HTMLElement)||!node.firstElementChild)continue;
+   if(plots){
+    node.style.removeProperty('--dy');
+    node.style.removeProperty('--leader');
+    node.style.removeProperty('--start');
+   }
    node.classList.remove('pinFolded','pinStack');
    node.removeAttribute('data-total');
    node.title=item.label;
@@ -1612,13 +1622,32 @@ const mapLabels=(()=>{
    if(!r.width)continue;
    const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
    if(r.right<mapRect.left||r.left>mapRect.right||r.bottom<mapRect.top||r.top>mapRect.bottom)continue;
-   boxes.push({node,item,x,y,w:Math.max(17,r.width/2)+3,h:Math.max(17,r.height/2)+3});
+   boxes.push({node,item,x,y,w:plots?r.width/2+1:Math.max(17,r.width/2)+3,h:plots?r.height/2+1:Math.max(17,r.height/2)+3});
   }
   const intersects=(a,b)=>Math.abs(a.x-b.x)<a.w+b.w&&Math.abs(a.y-b.y)<a.h+b.h;
   // Keep the anchor on-screen even if another label extends beyond the viewport.
   boxes.sort((a,b)=>Number(b.x>=mapRect.left&&b.x<=mapRect.right&&b.y>=mapRect.top&&b.y<=mapRect.bottom)-Number(a.x>=mapRect.left&&a.x<=mapRect.right&&a.y>=mapRect.top&&a.y<=mapRect.bottom));
   const kept=[];
   for(const box of boxes){
+   if(plots){
+    // Only shift the text box when necessary. Its geographic anchor never moves.
+    const y=box.y,step=Math.ceil(2*box.h);
+    const neighbors=kept.filter(a=>Math.abs(a.x-box.x)<a.w+box.w);
+    for(const dy of [0,-step,step,-2*step,2*step]){
+     box.y=y+dy;
+     if(dy&&(box.y-box.h<mapRect.top||box.y+box.h>mapRect.bottom)){box.y=y;continue}
+     if(!neighbors.some(a=>intersects(a,box)))break;
+     box.y=y;
+    }
+    const dy=box.y-y;
+    if(dy){
+     box.node.style.setProperty('--dy',dy+'px');
+     box.node.style.setProperty('--leader',Math.abs(dy)+'px');
+     box.node.style.setProperty('--start',Math.min(0,dy)+'px');
+    }
+    kept.push(box);
+    continue;
+   }
    const anchor=kept.find(a=>intersects(a,box));
    if(anchor){
     anchor.item.group.push(box.item);
@@ -1627,7 +1656,7 @@ const mapLabels=(()=>{
     box.item.group=[box.item];kept.push(box);
    }
   }
-  for(const {node,item} of kept){
+  if(!plots)for(const {node,item} of kept){
    const n=item.group.length;
    if(n<2)continue;
    node.classList.add('pinStack');node.dataset.total=String(n);
@@ -2148,7 +2177,7 @@ function draw(zoom=false,fromManual=false){
  list.replaceChildren();
  const totals=new Map();
  const combined=rows.concat(pointRecords());
- const parcelKey=r=>JSON.stringify([r.plot,r.points]);
+ const parcelKey=r=>r.key||groupKeyOf(r.members[0]);
  for(const r of combined){
   const k=parcelKey(r),t=totals.get(k)||{count:0,done:0};
   t.count++;if(r.done)t.done++;totals.set(k,t);
