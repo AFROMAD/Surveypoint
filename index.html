@@ -192,6 +192,34 @@
   .sv-marker{ display:inline-block; transform:translate(-50%,-50%); background:#0ea5e9; color:#fff; border:2px solid #fff; border-radius:12px; padding:2px 8px; text-align:center; line-height:1.15; font:700 12px 'JetBrains Mono', monospace; box-shadow:0 1px 5px rgba(0,0,0,.55); white-space:nowrap; }
   .sv-elev{ display:block; font-size:14px; }
   .sv-notetxt{ display:block; font-size:10px; font-weight:600; opacity:.95; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'Tajawal', sans-serif; }
+  /* ===== واجهة مبسّطة وأوضح ===== */
+  body{ font-size:16px; }
+  #btnMyLocation,#btnNearest,#btnResetNorth,#btnZoomExtent{
+    width:auto !important; height:44px !important; padding:0 16px !important; border-radius:999px !important;
+    font-size:15px !important; font-weight:700; display:flex; align-items:center; gap:6px; white-space:nowrap;
+  }
+  #btnMyLocation{ top:64px !important; } #btnZoomExtent{ top:116px !important; }
+  #btnNearest{ top:168px !important; } #btnResetNorth{ top:220px !important; }
+  #viewTabs .tab-btn{ flex:1 1 calc(50% - 8px); padding:13px 8px; font-size:15px; }
+  input, select{ font-size:16px; padding:12px; }
+  .btn-primary{ padding:14px; font-size:16px; }
+  .btn-small{ padding:11px 14px; font-size:14.5px; }
+  .item .actions .btn-small{ padding:12px 10px; font-size:14.5px; }
+  .card h3{ font-size:17px; }
+  details.adv > summary{ cursor:pointer; font-size:16.5px; font-weight:700; list-style:none; display:flex; align-items:center; justify-content:space-between; padding:2px 0; }
+  details.adv > summary::-webkit-details-marker{ display:none; }
+  details.adv > summary::after{ content:'▾'; color:var(--muted); font-size:18px; }
+  details.adv[open] > summary::after{ content:'▴'; }
+  details.adv[open] > summary{ margin-bottom:14px; }
+  .adv-sep{ border-top:1px dashed var(--border); margin:16px 0 12px; }
+  .adv-h{ margin:0 0 10px; font-size:15px; color:var(--accent); }
+  details.more{ margin-top:2px; }
+  details.more > summary{ cursor:pointer; list-style:none; text-align:center; color:var(--muted); font-size:14px; font-weight:700; padding:8px 4px; border-top:1px dashed var(--border); }
+  details.more > summary::-webkit-details-marker{ display:none; }
+  details.more .actions{ border-top:0; padding-top:8px; }
+  .leaflet-popup-content details.more > summary{ color:#555; border-top:1px dashed #bbb; margin-top:8px; }
+  .help-list{ margin:0; padding:0 22px 0 0; line-height:2; font-size:15px; }
+  [dir=ltr] .help-list{ padding:0 0 0 22px; }
 </style>
 </head>
 <body>
@@ -225,6 +253,7 @@
     <p data-i18n="app_subtitle">نظام UTM Zone 40N — الشارقة</p>
   </div>
   <span id="currentUserLabel" style="margin-right:auto; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;"></span>
+  <button id="btnHelp" data-i18n-title="help_title" title="مساعدة" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:15px; font-family:inherit; cursor:pointer; flex-shrink:0; font-weight:700;">❓</button>
   <button id="btnLang" title="Switch language" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:12.5px; font-family:inherit; cursor:pointer; flex-shrink:0;">EN</button>
   <button id="btnLogout" data-i18n-title="logout_title" title="تسجيل الخروج" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:12.5px; font-family:inherit; cursor:pointer; flex-shrink:0;"><span data-i18n="btn_logout">خروج 🚪</span></button>
 </header>
@@ -232,10 +261,10 @@
 <div id="mapWrap">
   <div id="map"><div class="loading" data-i18n="map_loading">جاري تحميل الخريطة...</div></div>
   <button id="btnToggleMap" class="map-fab" data-i18n="btn_expand_map">🔽 تكبير الخريطة</button>
-  <button id="btnMyLocation" class="map-fab" data-i18n-title="loc_title" title="موقعي الحالي">📍</button>
-  <button id="btnNearest" class="map-fab" data-i18n-title="nearest_title" title="أقرب معاملة لي">📏</button>
-  <button id="btnResetNorth" class="map-fab" data-i18n-title="north_title" title="إعادة توجيه الشمال">🧭</button>
-  <button id="btnZoomExtent" class="map-fab" data-i18n-title="extent_title" title="عرض كل النقاط">🔎</button>
+  <button id="btnMyLocation" class="map-fab" data-i18n="fab_loc" data-i18n-title="loc_title" title="موقعي الحالي">📍 موقعي</button>
+  <button id="btnNearest" class="map-fab" data-i18n="fab_nearest" data-i18n-title="nearest_title" title="أقرب معاملة لي">📏 الأقرب</button>
+  <button id="btnResetNorth" style="display:none;" class="map-fab" data-i18n="fab_north" data-i18n-title="north_title" title="إعادة توجيه الشمال">🧭 الشمال</button>
+  <button id="btnZoomExtent" class="map-fab" data-i18n="fab_extent" data-i18n-title="extent_title" title="عرض كل النقاط">🔎 عرض الكل</button>
 </div>
 
 <div class="tabs" style="margin:12px 16px 0; flex-wrap:wrap;" id="viewTabs">
@@ -246,7 +275,17 @@
 <div class="panel" id="transactionsView">
 
   <div class="card">
-    <h3 data-i18n="add_title">➕ إضافة معاملة جديدة</h3>
+    <h3 data-i18n="list_title">📋 قائمة المعاملات</h3>
+    <div class="tabs" id="statusTabs">
+      <button class="tab-btn" id="tabPending" data-tab="pending">⏳ قيد التنفيذ (0)</button>
+      <button class="tab-btn" id="tabDone" data-tab="done">✅ منتهية (0)</button>
+    </div>
+    <div id="list"></div>
+    <div id="empty" style="display:none;" data-i18n="empty_default">لا توجد معاملات بعد — اضغط مطولاً على الخريطة لإضافة أول نقطة 👆</div>
+  </div>
+
+  <details class="card adv" id="advAdd">
+    <summary data-i18n="adv_add">➕ إضافة نقطة بالإحداثيات</summary>
     <div class="row">
       <div>
         <label data-i18n="name_label">اسم / رقم المعاملة</label>
@@ -278,27 +317,21 @@
     <button class="btn-primary" id="btnAdd" data-i18n="btn_add">إضافة على الخريطة</button>
     <div id="err"></div>
     <p style="font-size:12px; color:var(--muted); margin:10px 0 0; line-height:1.7;" data-i18n="lp_hint">💡 أو اضغط مطولاً على الخريطة في المكان المطلوب لإضافة نقطة يدوياً.</p>
-  </div>
-
-  <div class="card">
-    <h3 data-i18n="bulk_title">📥 إضافة عدة معاملات دفعة واحدة</h3>
+    <div class="adv-sep"></div>
+    <h4 class="adv-h" data-i18n="bulk_title">📥 إضافة عدة معاملات دفعة واحدة</h4>
     <label data-i18n="bulk_label">ألصق الإحداثيات (كل سطر بصيغة: الاسم,E,N,المرحلة — أو E,N — أو الاسم,E,N)</label>
     <textarea id="bulkInput" rows="4" style="width:100%; padding:9px 10px; border-radius:11px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px; direction:ltr; text-align:left; resize:vertical;" placeholder="407500,2780500&#10;معاملة 55,408200,2781100,3" data-i18n-ph="bulk_ph"></textarea>
     <button class="btn-primary" id="btnBulkAdd" style="margin-top:10px;" data-i18n="btn_bulk_add">إضافة الكل على الخريطة</button>
     <div id="bulkErr" style="color:var(--danger); font-size:12px; margin-top:6px; display:none;"></div>
-  </div>
+  </details>
 
-  <div class="card">
-    <h3 data-i18n="legend_title">🎨 دليل ألوان المراحل</h3>
+  <details class="card adv" id="advLegend">
+    <summary data-i18n="adv_legend">🎨 ماذا تعني الألوان؟</summary>
     <div id="stageLegend" style="display:flex; flex-wrap:wrap; gap:10px; font-size:12px;"></div>
-  </div>
+  </details>
 
-  <div class="card">
-    <h3 data-i18n="list_title">📋 قائمة المعاملات</h3>
-    <div class="tabs" id="statusTabs">
-      <button class="tab-btn" id="tabPending" data-tab="pending">⏳ قيد التنفيذ (0)</button>
-      <button class="tab-btn" id="tabDone" data-tab="done">✅ منتهية (0)</button>
-    </div>
+  <details class="card adv" id="advTools">
+    <summary data-i18n="adv_tools">⚙️ أدوات إضافية</summary>
     <div class="row" style="margin-bottom:10px;">
       <button class="btn-small" id="btnSelectMode" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_select_mode">🖊️ تحديد للحذف</button>
       <button class="btn-small" id="btnDeleteSelected" style="background:var(--danger); color:var(--danger-ink); flex:1; display:none;">🗑️ حذف المحدد (0)</button>
@@ -311,11 +344,10 @@
     <div class="row" style="margin-bottom:10px;">
       <button class="btn-small" id="btnExportExcel" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_export_excel">📊 تصدير إلى Excel</button>
     </div>
-    <div id="list"></div>
-    <div id="empty" style="display:none;" data-i18n="empty_default">لا توجد معاملات مضافة بعد</div>
-  </div>
+  </details>
 
 </div>
+
 
 <div class="panel" id="elevationsView" style="display:none;">
   <div class="card">
@@ -433,6 +465,49 @@
   </div>
 </div>
 
+<div id="confirmModal" class="modal-overlay" style="display:none; z-index:2500;">
+  <div class="modal-box">
+    <div id="confirmMsg" style="font-size:15px; line-height:1.8; margin-bottom:14px;"></div>
+    <div class="row">
+      <button id="btnConfirmOk" class="btn-small btn-del" style="flex:1;" data-i18n="btn_confirm_ok">نعم، متأكد</button>
+      <button id="btnConfirmCancel" class="btn-small" style="flex:1; background:var(--surface-2); color:var(--text); border:1px solid var(--border);" data-i18n="btn_cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="helpModal" class="modal-overlay" style="display:none;">
+  <div class="modal-box" style="max-height:85vh; overflow-y:auto;">
+    <h3 style="margin:0 0 10px; font-size:17px; color:var(--accent);" data-i18n="help_title">❓ كيف أستخدم التطبيق؟</h3>
+    <ol class="help-list">
+      <li data-i18n="help_1">👆 لإضافة نقطة: اضغط مطولاً على الخريطة، اكتب الاسم، اختر المرحلة ثم اضغط "إضافة".</li>
+      <li data-i18n="help_2">🔵 اضغط على أي نقطة ملوّنة لتظهر خياراتها (الذهاب إليها، إنهاؤها...).</li>
+      <li data-i18n="help_3">✅ عند الضغط على "إنهاء" تصير النقطة بنفسجية — يعني انتهت.</li>
+      <li data-i18n="help_4">📍 زر "موقعي" يوريك مكانك على الخريطة.</li>
+      <li data-i18n="help_5">📐 تبويب "المناسيب": اضغط قرب أي نقطة لتشوف منسوبها.</li>
+      <li data-i18n="help_6">📝 تبويب "ملاحظات المسح": اضغط مطولاً لتسجّل منسوباً وملاحظة في أي مكان.</li>
+      <li data-i18n="help_7">⋯ زر "المزيد" في كل نقطة فيه بقية الخيارات (ملاحظة، تغيير المرحلة، حذف).</li>
+    </ol>
+    <button id="btnHelpClose" class="btn-small" style="background:var(--accent); color:var(--accent-ink); width:100%; margin-top:12px; padding:13px;" data-i18n="btn_help_close">فهمت 👍</button>
+  </div>
+</div>
+
+<div id="pwModal" class="modal-overlay" style="display:none; z-index:2600;">
+  <div class="modal-box">
+    <h3 style="margin:0 0 6px; font-size:17px; color:var(--accent);" data-i18n="pw_title">🔒 تبويب محمي</h3>
+    <p style="font-size:13px; color:var(--muted); line-height:1.7; margin:0 0 12px;" data-i18n="pw_hint">هذا التبويب يحتاج كلمة مرور. اطلبها من المسؤول.</p>
+    <input id="pwInput" type="password" data-i18n-ph="pw_ph" placeholder="كلمة المرور" autocomplete="off">
+    <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; cursor:pointer;">
+      <input type="checkbox" id="pwRemember" style="width:18px; height:18px; accent-color:var(--accent);">
+      <span data-i18n="pw_remember">تذكّر على هذا الجهاز (لا تفعّله على جهاز مشترك)</span>
+    </label>
+    <div id="pwErr" style="font-size:12.5px; margin-top:10px; display:none;"></div>
+    <div class="row" style="margin-top:14px;">
+      <button id="btnPwOk" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1; padding:13px;" data-i18n="btn_pw_open">فتح</button>
+      <button id="btnPwCancel" class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1; padding:13px;" data-i18n="btn_cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div id="notesModal" class="modal-overlay" style="display:none;">
   <div class="modal-box">
     <h3 style="margin:0 0 4px; font-size:15px; color:var(--accent);" data-i18n="notes_title">📝 ملاحظات المعاملة</h3>
@@ -522,7 +597,7 @@ const TRANSLATIONS = {
   btn_mark_all_done: { ar:'✅ تحديد الكل كمنتهية', en:'✅ Mark all as done' },
   btn_delete_all: { ar:'🗑️ حذف كل النقاط', en:'🗑️ Delete all points' },
   btn_export_excel: { ar:'📊 تصدير إلى Excel', en:'📊 Export to Excel' },
-  empty_default: { ar:'لا توجد معاملات مضافة بعد', en:'No transactions added yet' },
+  empty_default: { ar:'لا توجد معاملات بعد — اضغط مطولاً على الخريطة لإضافة أول نقطة 👆', en:'No transactions yet — long-press the map to add your first point 👆' },
   empty_tab: { ar:'لا توجد معاملات ضمن هذا التبويب', en:'No transactions in this tab' },
   empty_done: { ar:'لا توجد معاملات منتهية بعد', en:'No completed transactions yet' },
   elev_desc: { ar:'عرض للرجوع فقط — نقاط منسوب ثابتة، بدون تعديل أو إضافة.', en:'Reference only — fixed elevation points, no editing or adding.' },
@@ -660,6 +735,34 @@ const TRANSLATIONS = {
   xls_elev: { ar:'المنسوب', en:'Elevation' },
   sn_xls_sheet: { ar:'ملاحظات المسح', en:'Survey Notes' },
   sn_xls_file: { ar:'ملاحظات_المسح.xlsx', en:'survey_notes.xlsx' },
+  btn_confirm_ok: { ar:'نعم، متأكد', en:'Yes, I am sure' },
+  err_delete_cloud: { ar:'تم الحذف على جهازك لكن تعذر تنفيذه في السحابة (لا يوجد اتصال؟). سيُعاد المحاولة تلقائياً عند توفر الإنترنت ولن تعود النقاط المحذوفة.', en:'Deleted on this device, but the cloud could not be updated (offline?). It will retry automatically when the internet is back, and the deleted points will not return.' },
+  adv_add: { ar:'➕ إضافة نقطة بالإحداثيات', en:'➕ Add a point by coordinates' },
+  adv_legend: { ar:'🎨 ماذا تعني الألوان؟', en:'🎨 What do the colors mean?' },
+  adv_tools: { ar:'⚙️ أدوات إضافية', en:'⚙️ More tools' },
+  btn_more: { ar:'⋯ المزيد', en:'⋯ More' },
+  btn_locate_map: { ar:'🎯 على الخريطة', en:'🎯 Show on map' },
+  fab_loc: { ar:'📍 موقعي', en:'📍 My location' },
+  fab_nearest: { ar:'📏 الأقرب', en:'📏 Nearest' },
+  fab_north: { ar:'🧭 الشمال', en:'🧭 North' },
+  fab_extent: { ar:'🔎 عرض الكل', en:'🔎 Show all' },
+  help_title: { ar:'❓ كيف أستخدم التطبيق؟', en:'❓ How do I use the app?' },
+  help_1: { ar:'👆 لإضافة نقطة: اضغط مطولاً على الخريطة، اكتب الاسم، اختر المرحلة ثم اضغط "إضافة".', en:'👆 To add a point: long-press the map, type a name, choose the stage, then tap "Add".' },
+  help_2: { ar:'🔵 اضغط على أي نقطة ملوّنة لتظهر خياراتها (الذهاب إليها، إنهاؤها...).', en:'🔵 Tap any colored point to see its options (go there, finish it...).' },
+  help_3: { ar:'✅ عند الضغط على "إنهاء" تصير النقطة بنفسجية — يعني انتهت.', en:'✅ After tapping "Finish" the point turns purple — it means it is done.' },
+  help_4: { ar:'📍 زر "موقعي" يوريك مكانك على الخريطة.', en:'📍 The "My location" button shows where you are on the map.' },
+  help_5: { ar:'📐 تبويب "المناسيب": اضغط قرب أي نقطة لتشوف منسوبها.', en:'📐 "Elevations" tab: tap near any point to see its elevation.' },
+  help_6: { ar:'📝 تبويب "ملاحظات المسح": اضغط مطولاً لتسجّل منسوباً وملاحظة في أي مكان.', en:'📝 "Survey notes" tab: long-press anywhere to record an elevation and a note.' },
+  help_7: { ar:'⋯ زر "المزيد" في كل نقطة فيه بقية الخيارات (ملاحظة، تغيير المرحلة، حذف).', en:'⋯ The "More" button on each point has the other options (note, change stage, delete).' },
+  btn_help_close: { ar:'فهمت 👍', en:'Got it 👍' },
+  pw_title: { ar:'🔒 تبويب محمي', en:'🔒 Protected tab' },
+  pw_hint: { ar:'هذا التبويب يحتاج كلمة مرور. اطلبها من المسؤول.', en:'This tab needs a password. Ask the administrator.' },
+  pw_ph: { ar:'كلمة المرور', en:'Password' },
+  pw_remember: { ar:'تذكّر على هذا الجهاز (لا تفعّله على جهاز مشترك)', en:'Remember on this device (do not enable on a shared device)' },
+  btn_pw_open: { ar:'فتح', en:'Open' },
+  pw_checking: { ar:'جاري التحقق...', en:'Checking...' },
+  pw_wrong: { ar:'كلمة المرور غير صحيحة.', en:'Wrong password.' },
+  pw_no_crypto: { ar:'المتصفح لا يدعم فك التشفير هنا — افتح الصفحة عبر رابط https في متصفح حديث.', en:'This browser cannot decrypt here — open the page over https in a modern browser.' },
   copy_link_prompt: { ar:'انسخ رابط الموقع:', en:'Copy the location link:' },
   xls_name: { ar:'اسم المعاملة', en:'Transaction Name' },
   xls_stage: { ar:'المرحلة', en:'Stage' },
@@ -750,8 +853,8 @@ function localKey(){ return STORAGE_KEY_BASE + '_' + (currentUid || 'guest'); }
 
 // ====== بيانات مناسيب الصجعة (ثابتة) ======
 const ELEVATION_AREAS = [
-  { key: 'sajaa', labelAr: '📐 مناسيب الصجعة', labelEn: '📐 Al Sajaa Elevations', file: 'sajaa_elevations.json', data: null }
-  // لإضافة منطقة جديدة مستقبلاً: أضف عنصراً آخر هنا بنفس الصيغة { key, labelAr, labelEn, file, data: null }
+  { key: 'sajaa', labelAr: '📐 مناسيب الصجعة', labelEn: '📐 Al Sajaa Elevations', file: 'sajaa_elevations.enc.json', encrypted: true, data: null }
+  // لإضافة منطقة جديدة مستقبلاً: أضف عنصراً آخر هنا بنفس الصيغة { key, labelAr, labelEn, file, encrypted: true, data: null } (الملف مشفّر بكلمة مرور)
 ];
 
 
@@ -783,6 +886,28 @@ function pointOrderOf(t){
   }
   return Infinity; // لا يوجد رقم تسلسلي واضح — تُوضع في آخر الترتيب
 }
+
+// ====== نافذة تأكيد داخل الصفحة (بدل confirm() التي تُحجب في بعض متصفحات التطبيقات) ======
+let confirmResolve = null, confirmOpenedAt = 0;
+function askConfirm(message){
+  return new Promise(function(resolve){
+    if(confirmResolve){ confirmResolve(false); }
+    confirmResolve = resolve;
+    confirmOpenedAt = Date.now();
+    document.getElementById('confirmMsg').textContent = message;
+    document.getElementById('confirmModal').style.display = 'flex';
+  });
+}
+function closeConfirm(v){
+  document.getElementById('confirmModal').style.display = 'none';
+  if(confirmResolve){ const r = confirmResolve; confirmResolve = null; r(v); }
+}
+document.getElementById('btnConfirmOk').addEventListener('click', function(){
+  if(Date.now() - confirmOpenedAt < 350) return; // تجاهل نقرة شبحية
+  closeConfirm(true);
+});
+document.getElementById('btnConfirmCancel').addEventListener('click', function(){ closeConfirm(false); });
+// ====== نهاية نافذة التأكيد ======
 
 // ====== Firebase: تسجيل الدخول + تخزين خاص بكل مستخدم ======
 const firebaseConfig = {
@@ -845,16 +970,17 @@ async function cloudSaveKey(sub, data){
 }
 
 async function cloudSave(data){
-  if(!currentUid || !auth || !auth.currentUser) return;
+  if(!currentUid || !auth || !auth.currentUser) return null;
   try{
     const token = await auth.currentUser.getIdToken();
-    await fetch(FIREBASE_URL + '/' + userPath() + '.json?auth=' + token, {
+    const res = await fetch(FIREBASE_URL + '/' + userPath() + '.json?auth=' + token, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
+    return res.ok;
   }catch(e){
-    // سيبقى محفوظاً محلياً فقط الآن، وستتم إعادة المحاولة عند أي حفظ لاحق
+    return false; // سيبقى محفوظاً محلياً، ويُعاد الدفع للسحابة تلقائياً لاحقاً
   }
 }
 
@@ -951,14 +1077,15 @@ if(auth){
       currentUid = null;
       updateUserLabel(null);
       if(typeof svReset === 'function') svReset();
+      if(typeof lockAreas === 'function') lockAreas();
       document.getElementById('authOverlay').style.display = 'flex';
       document.getElementById('appRoot').style.display = 'none';
     }
   });
 }
 
-document.getElementById('btnLogout').addEventListener('click', function(){
-  if(confirm(tr('confirm_logout')) && auth){
+document.getElementById('btnLogout').addEventListener('click', async function(){
+  if((await askConfirm(tr('confirm_logout'))) && auth){
     auth.signOut();
   }
 });
@@ -1024,7 +1151,8 @@ function initMap(){
   map.on('rotate', function(){
     const btn = document.getElementById('btnResetNorth');
     if(btn && typeof map.getBearing === 'function'){
-      btn.style.transform = 'rotate(' + (-map.getBearing()) + 'deg)';
+      const b = ((map.getBearing() % 360) + 360) % 360;
+      btn.style.display = (b > 1 && b < 359) ? 'flex' : 'none'; // يظهر فقط إذا أُدير الخريطة
     }
   });
 
@@ -1126,13 +1254,21 @@ async function loadTransactions(){
   }
 }
 
-async function saveTransactions(){
+let savePending = 0, lastLocalWriteAt = 0, cloudDirty = false;
+async function saveTransactions(waitCloud){
   try{
     localStorage.setItem(localKey(), JSON.stringify(transactions));
   }catch(e){
     showError(tr('err_save_failed'));
   }
-  cloudSave(transactions);
+  lastLocalWriteAt = Date.now();
+  savePending++;
+  const p = cloudSave(transactions).catch(function(){ return false; }).then(function(ok){
+    if(ok === false) cloudDirty = true; else if(ok === true) cloudDirty = false;
+    savePending--;
+    return ok;
+  });
+  if(waitCloud) return p;
 }
 
 function renderStageLegend(){
@@ -1151,6 +1287,7 @@ function updateSelectionButtons(){
   const selectBtn = document.getElementById('btnSelectMode');
 
   if(selectMode){
+    const advTools = document.getElementById('advTools'); if(advTools) advTools.open = true;
     selectBtn.style.display = 'none';
     delBtn.style.display = 'inline-block';
     cancelBtn.style.display = 'inline-block';
@@ -1233,11 +1370,13 @@ function renderAll(fitView){
         '<div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">' +
           '<a class="btn-small" style="background:#4285F4; color:#fff; text-decoration:none; display:inline-flex; align-items:center;" href="https://www.google.com/maps/dir/?api=1&destination=' + t.lat + ',' + t.lng + '&travelmode=driving" target="_blank" rel="noopener">' + tr('btn_goto') + '</a>' +
           '<button class="btn-small ' + (t.done ? 'btn-undo' : 'btn-done') + '" data-toggle-id="' + t.id + '">' + (t.done ? tr('btn_undo') : tr('btn_finish')) + '</button>' +
+        '</div>' +
+        '<details class="more"><summary>' + tr('btn_more') + '</summary><div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">' +
           '<button class="btn-small" style="background:#25D366; color:#fff;" data-share-id="' + t.id + '">' + tr('btn_share') + '</button>' +
           '<button class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border);" data-notes-id="' + t.id + '">' + (t.notes ? tr('btn_notes_edit') : tr('btn_notes_new')) + '</button>' +
           '<button class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border);" data-stage-id="' + t.id + '">' + tr('btn_edit_stage') + '</button>' +
           '<button class="btn-small btn-del" data-delete-id="' + t.id + '">' + tr('btn_delete_point') + '</button>' +
-        '</div>'
+        '</div></details>'
       );
 
       if(groups[gKey] && groups[gKey].length > 1){
@@ -1284,11 +1423,13 @@ function renderAll(fitView){
         '<div class="actions">' +
           '<a class="btn-small" style="background:#4285F4; color:#fff; text-decoration:none;" href="https://www.google.com/maps/dir/?api=1&destination=' + t.lat + ',' + t.lng + '&travelmode=driving" target="_blank" rel="noopener">' + tr('btn_goto') + '</a>' +
           '<button class="btn-small ' + (t.done ? 'btn-undo' : 'btn-done') + '" data-action="toggle" data-id="' + t.id + '">' + (t.done ? tr('btn_undo') : tr('btn_finish')) + '</button>' +
-          '<button class="btn-small" style="background:var(--accent); color:var(--accent-ink);" data-action="locate" data-id="' + t.id + '">🎯</button>' +
+        '</div>' +
+        '<details class="more"><summary>' + tr('btn_more') + '</summary><div class="actions">' +
+          '<button class="btn-small" style="background:var(--accent); color:var(--accent-ink);" data-action="locate" data-id="' + t.id + '">' + tr('btn_locate_map') + '</button>' +
           '<button class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border);" data-action="notes" data-id="' + t.id + '">' + (t.notes ? tr('btn_notes_edit') : tr('btn_notes_new')) + '</button>' +
           '<button class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border);" data-action="editstage" data-id="' + t.id + '">' + tr('btn_edit_stage') + '</button>' +
-          '<button class="btn-small btn-del" data-action="delete" data-id="' + t.id + '">🗑️</button>' +
-        '</div>');
+          '<button class="btn-small btn-del" data-action="delete" data-id="' + t.id + '">' + tr('btn_delete_point') + '</button>' +
+        '</div></details>');
 
       itemById[t.id] = item;
     });
@@ -1594,7 +1735,7 @@ document.getElementById('tabDone').addEventListener('click', function(){
 
 document.getElementById('btnMarkAllDone').addEventListener('click', async function(){
   if(transactions.length === 0) return;
-  if(!confirm(tn('confirm_mark_all', transactions.length))) return;
+  if(!(await askConfirm(tn('confirm_mark_all', transactions.length)))) return;
   transactions.forEach(function(t){ t.done = true; });
   await saveTransactions();
   renderAll(false);
@@ -1602,12 +1743,14 @@ document.getElementById('btnMarkAllDone').addEventListener('click', async functi
 
 document.getElementById('btnDeleteAll').addEventListener('click', async function(){
   if(transactions.length === 0) return;
-  if(!confirm(tn('confirm_delete_all', transactions.length))) return;
+  if(!(await askConfirm(tn('confirm_delete_all', transactions.length)))) return;
   transactions = [];
   selectMode = false;
   selectedIds.clear();
-  await saveTransactions();
+  const cloudPromise = saveTransactions(true);
   renderAll();
+  const cloudOk = await cloudPromise;
+  if(cloudOk === false){ showMapWarning(tr('err_delete_cloud')); }
 });
 
 document.getElementById('btnExportExcel').addEventListener('click', function(){
@@ -1669,7 +1812,7 @@ document.addEventListener('click', async function(e){
   const id = delBtn.getAttribute('data-delete-id');
   const t = transactions.find(x => x.id === id);
   if(!t) return;
-  if(!confirm(tr('confirm_delete_point').replace('%name%', t.name))) return;
+  if(!(await askConfirm(tr('confirm_delete_point').replace('%name%', t.name)))) return;
   transactions = transactions.filter(x => x.id !== id);
   if(map){ map.closePopup(); }
   await saveTransactions();
@@ -1867,13 +2010,88 @@ function findElevArea(key){
   return ELEVATION_AREAS.find(function(a){ return a.key === key; });
 }
 
+// ---- فك تشفير بيانات المناطق المحمية بكلمة مرور (AES-256-GCM + PBKDF2) ----
+function b64ToBytes(b64){
+  const bin = atob(b64), out = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function decryptPack(pack, password){
+  const subtle = (typeof crypto !== 'undefined' && crypto.subtle) ? crypto.subtle : null;
+  if(!subtle) throw new Error('no-crypto');
+  const keyMat = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await subtle.deriveKey({ name: 'PBKDF2', salt: b64ToBytes(pack.salt), iterations: pack.iter, hash: 'SHA-256' }, keyMat, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(pack.iv) }, key, b64ToBytes(pack.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+let pwResolve = null, pwPack = null, pwArea = null, pwBusy = false;
+function savedAreaPw(area){ try{ return localStorage.getItem('area_pw_' + area.key); }catch(e){ return null; } }
+function forgetAreaPw(area){ try{ localStorage.removeItem('area_pw_' + area.key); }catch(e){} }
+
+function askAreaPassword(area, pack){
+  return new Promise(function(resolve){
+    if(pwResolve){ pwResolve(null); }
+    pwResolve = resolve; pwPack = pack; pwArea = area;
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwRemember').checked = false;
+    const e = document.getElementById('pwErr'); e.style.display = 'none'; e.textContent = '';
+    document.getElementById('pwModal').style.display = 'flex';
+    setTimeout(function(){ try{ document.getElementById('pwInput').focus(); }catch(err){} }, 300);
+  });
+}
+function closePwModal(result){
+  document.getElementById('pwModal').style.display = 'none';
+  if(pwResolve){ const r = pwResolve; pwResolve = null; r(result); }
+}
+async function submitAreaPassword(){
+  if(pwBusy || !pwPack) return;
+  const pw = document.getElementById('pwInput').value;
+  if(!pw) return;
+  const err = document.getElementById('pwErr');
+  const okBtn = document.getElementById('btnPwOk');
+  pwBusy = true; okBtn.disabled = true;
+  err.style.display = 'block'; err.style.color = 'var(--muted)'; err.textContent = tr('pw_checking');
+  await new Promise(function(r){ setTimeout(r, 30); }); // اترك الواجهة تعرض "جاري التحقق"
+  try{
+    const data = await decryptPack(pwPack, pw);
+    if(!Array.isArray(data)) throw new Error('bad');
+    if(document.getElementById('pwRemember').checked){ try{ localStorage.setItem('area_pw_' + pwArea.key, pw); }catch(e){} }
+    pwBusy = false; okBtn.disabled = false;
+    closePwModal(data);
+  }catch(e){
+    pwBusy = false; okBtn.disabled = false;
+    err.style.display = 'block'; err.style.color = 'var(--danger)';
+    err.textContent = (e && e.message === 'no-crypto') ? tr('pw_no_crypto') : tr('pw_wrong');
+    document.getElementById('pwInput').select();
+  }
+}
+function lockAreas(){
+  ELEVATION_AREAS.forEach(function(a){ if(a.encrypted){ a.data = null; forgetAreaPw(a); } });
+  if(typeof elevLayer !== 'undefined' && elevLayer){ elevLayer.clearLayers(); }
+  elevSnap = null;
+}
+
 async function ensureAreaData(area, silent){
-  if(area.data) return area.data; // محمّلة مسبقاً أو مضمّنة مباشرة في الكود
+  if(area.data) return area.data; // محمّلة مسبقاً (وللمشفّرة: بعد إدخال كلمة المرور في هذه الجلسة)
   if(!area.file) return null;
   try{
     const res = await fetch(area.file);
     if(!res.ok) throw new Error('HTTP ' + res.status);
-    area.data = await res.json();
+    if(!area.encrypted){
+      area.data = await res.json();
+      return area.data;
+    }
+    const pack = await res.json();
+    const saved = savedAreaPw(area);
+    if(saved){
+      try{ area.data = await decryptPack(pack, saved); return area.data; }
+      catch(e){ forgetAreaPw(area); } // كلمة المرور تغيّرت — نطلبها من جديد
+    }
+    if(silent) return null; // التحميل الصامت لا يطلب كلمة مرور أبداً
+    const data = await askAreaPassword(area, pack);
+    if(!data){ area._cancelled = true; return null; }
+    area.data = data;
     return area.data;
   }catch(e){
     if(!silent) showMapWarning(tr('elev_load_failed').replace('%area%', (lang === 'ar' ? area.labelAr : area.labelEn)).replace('%file%', area.file));
@@ -1896,6 +2114,7 @@ async function buildElevLayer(area){
   const data = await ensureAreaData(area);
   // إذا بدّل المستخدم التبويب أثناء التحميل، لا نكمل رسم بيانات لمنطقة لم تعد معروضة
   if(currentElevKey !== area.key) return;
+  if(!data && area._cancelled){ area._cancelled = false; switchView('transactions'); return; }
   if(!data || data.length === 0) return;
 
   let minV = Infinity, maxV = -Infinity;
@@ -2540,7 +2759,7 @@ document.getElementById('drawSavedList').addEventListener('click', async functio
   const d = e.target.closest('[data-draw-del]');
   if(o){ await openSavedDrawing(o.getAttribute('data-draw-open'), false); }
   else if(d){
-    if(!confirm(tr('draw_confirm_delete'))) return;
+    if(!(await askConfirm(tr('draw_confirm_delete')))) return;
     try{ await drawDbDelete(d.getAttribute('data-draw-del')); }catch(err){}
     try{ if(localStorage.getItem(DRAW_LAST_KEY) === d.getAttribute('data-draw-del')) localStorage.removeItem(DRAW_LAST_KEY); }catch(err){}
     refreshSavedList();
@@ -2777,7 +2996,7 @@ async function saveSurveyNote(){
 }
 
 async function deleteSurveyNote(id){
-  if(!confirm(tr('sn_confirm_delete'))) return;
+  if(!(await askConfirm(tr('sn_confirm_delete')))) return;
   surveyNotes = surveyNotes.filter(function(x){ return x.id !== id; });
   closeSurveyDialog();
   await svSave();
@@ -2904,6 +3123,11 @@ renderElevTabs();
 renderDrawingTab();
 renderSurveyTab();
 
+document.getElementById('btnPwOk').addEventListener('click', submitAreaPassword);
+document.getElementById('btnPwCancel').addEventListener('click', function(){ closePwModal(null); });
+document.getElementById('pwInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') submitAreaPassword(); });
+document.getElementById('btnHelp').addEventListener('click', function(){ document.getElementById('helpModal').style.display = 'flex'; });
+document.getElementById('btnHelpClose').addEventListener('click', function(){ document.getElementById('helpModal').style.display = 'none'; });
 document.getElementById('btnLang').addEventListener('click', function(){
   setLang(lang === 'ar' ? 'en' : 'ar');
 });
@@ -2913,7 +3137,19 @@ initMap();
 
 // مزامنة دورية: تتحقق كل بضع ثوانٍ من وجود تعديلات من جهاز آخر وتعرضها فوراً
 setInterval(async function(){
+  if(savePending > 0) return;
+  if(cloudDirty){
+    // لدينا تعديلات (مثل حذف) لم تصل للسحابة بعد: ندفعها بدل أن نستبدلها ببيانات سحابية أقدم
+    savePending++;
+    let ok = false;
+    try{ ok = await cloudSave(transactions); }catch(e){}
+    savePending--;
+    if(ok === true || ok === null) cloudDirty = false;
+    return;
+  }
   const cloudData = await cloudLoad();
+  // إذا بدأ حفظ/حذف أثناء الجلب فهذه البيانات قديمة — لا نطبّقها
+  if(savePending > 0 || Date.now() - lastLocalWriteAt < 4000) return;
   if(cloudData && JSON.stringify(cloudData) !== JSON.stringify(transactions)){
     transactions = cloudData;
     try{ localStorage.setItem(localKey(), JSON.stringify(transactions)); }catch(e){}
