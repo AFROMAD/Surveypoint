@@ -250,14 +250,236 @@
 .pdInfo .pdToggle[aria-pressed="true"]{background:#ede9fe;color:#552088}
 .pdPin{display:grid;place-items:center}
 .pdPin span{background:#063e3d;color:#fff;border:2px solid white;border-radius:9px;padding:3px 8px;box-shadow:0 2px 6px #0006;font:bold 14px Arial;white-space:nowrap}
+/* SurveyPoint · shared field workspace */
+:root{--bg:#eff3f7;--text:#142e46;--surface:white;--surface-2:#f5f8fb;--muted:#516980;--border:#d5dfe8;--accent:#006cae;--accent-ink:white;--positive:#006e69;--positive-ink:white;--danger:#b92d39;--danger-ink:white;--navy:#10334f;--ice:#e7f3fc;--top:60px;--tabs:54px}
+body{background:var(--bg);direction:inherit;font-family:"Tajawal","Segoe UI",Arial,sans-serif;line-height:1.5}
+button,input,select,textarea,.leaflet-container{font-family:inherit}
+button,.btn-small,.btn-primary,.item .actions .btn-small,#pdfView button,#pdCheck button,.pdCall,.pdInfo .pdToggle{border-radius:6px;min-height:40px;font-size:14px;padding:9px 12px;line-height:1.45;font-weight:700}
+button:not(:disabled):hover,.btn-small:hover{filter:brightness(.96)}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1da2ee;outline-offset:2px}
+input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdCheck textarea{border:1px solid #bdccda!important;background:white!important;border-radius:6px!important;padding:9px 11px!important;min-height:42px;min-width:0;font-size:15px!important;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+label,.panel .card>p{font-size:14px!important}
+.row>*{min-width:0}
+.btn-primary{min-height:44px}
+#appRoot{display:grid;grid-template-rows:var(--top) var(--tabs) minmax(0,1fr);grid-template-columns:clamp(380px,31vw,460px) minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+header{grid-column:1/-1;grid-row:1;gap:12px;background:var(--navy);color:white;padding:0 20px;border:0;z-index:1200}
+header .brand-icon{background:none}
+header h1,.authBrand{font:650 21px/1.14 "Segoe UI",Arial,sans-serif;letter-spacing:-.7px}
+header p{font-size:12px;color:#bcd9ea;margin:0}
+#currentUserLabel{color:#dbecf8!important;max-width:240px!important;margin:0!important;margin-inline-start:auto!important}
+header button{min-height:36px;color:white!important;background:transparent!important;border:1px solid #ffffff45!important;border-radius:6px!important;padding:5px!important;min-width:38px;display:grid;place-items:center}
+header button:hover{background:#ffffff22!important}
+#btnHelp,#btnLogout{font-size:0!important}
+#viewTabs{grid-column:1/-1;grid-row:2;display:flex;align-items:stretch;background:white;gap:0;margin:0!important;padding:0 12px;flex-wrap:nowrap!important;border-radius:0;border:0;border-bottom:1px solid var(--border);z-index:1150;box-shadow:0 1px 5px #0c304314}
+#viewTabs .tab-btn{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 22px;flex:0 1 auto;min-width:0;position:relative;font-weight:600;font-size:15px;border-radius:0;color:#435c70;white-space:nowrap}
+#viewTabs .tab-btn.active{color:#005f9e;background:var(--ice);font-weight:800;box-shadow:inset 0 -3px var(--accent)}
+#viewTabs .tab-btn:not(.active):hover{background:var(--surface-2)}
+.panel{grid-area:3/1;min-height:0;width:100%;padding:14px;max-width:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b6c9db transparent}
+.card,.modal-box,#pdCheck{border:1px solid var(--border);border-radius:10px;box-shadow:0 2px 4px #112f4806;padding:17px;margin-bottom:12px}
+.card h3,.pdRow strong,.modal-box h3{font-size:17px!important;color:var(--navy)!important;line-height:1.5}
+.card h3,.pdRow:first-child{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #e1e8ef}
+.tabs{border-radius:7px;background:#edf2f7;gap:3px;border:0}
+.tab-btn{border-radius:5px;font-size:14px;min-height:36px}
+#statusTabs .active{color:#005f9e;background:white;box-shadow:0 1px 4px #092d4b25}
+#statusTabs #tabDone.active{color:#7132a6}
+#empty,#pdList.pdEmpty{font-size:14px;padding:22px 10px;text-align:center;line-height:1.8;color:var(--muted)}
+#empty::before,#pdList.pdEmpty::before{display:block;margin:0 auto 10px;width:32px;height:32px;color:var(--accent)}
+details.adv{padding:14px 16px}
+details.adv>summary{font-size:15px;justify-content:start;gap:10px}
+details.adv>summary::after{margin-inline-start:auto}
+details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--accent)}
+.item,.pick-grid{border-radius:7px;padding:12px;background:#f6f9fc}
+.item.done{opacity:1;background:#f6f2fc}
+.item.done .name{text-decoration:line-through}
+.btn-small[href*="google.com"]{background:var(--accent)!important}
+.btn-small[href*="wa.me"],button[data-share-id]{background:#006e69!important}
+#mapWrap{grid-area:3/2;min-height:0;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:calc(var(--top) + var(--tabs));background:#deebf2}
+#map,#map.expanded{flex:1 1 auto;min-height:0;height:auto;background:#dce9f0}
+#mapWrap #mapWarning{position:absolute;bottom:58px;left:6%;right:6%;z-index:1001;border-radius:6px}
+#nearestBanner{position:absolute;bottom:54px;left:56px;right:60px;z-index:1000;border-radius:6px;box-shadow:0 2px 12px #1233}
+#appRoot.wideMap #mapWrap{grid-column:1/-1}
+#appRoot.wideMap .panel{display:none!important}
+#mapWrap .map-fab{display:flex;align-items:center;justify-content:center;width:42px!important;height:42px!important;padding:0!important;right:12px;border:1px solid #112f4826!important;border-radius:6px!important;box-shadow:0 2px 6px #102d4936;background:#fff;color:var(--navy);font-size:0!important;gap:0;backdrop-filter:none}
+#mapWrap .map-fab:hover{background:var(--ice)}
+#mapWrap #btnMyLocation.active{background:var(--accent);color:white}
+#mapWrap #btnToggleMap{top:12px}
+#mapWrap #btnMyLocation{top:62px!important}
+#mapWrap #btnZoomExtent{top:112px!important}
+#mapWrap #btnNearest{top:162px!important}
+#mapWrap #btnResetNorth{top:212px!important}
+#mapWrap .leaflet-bar,#mapWrap .leaflet-control-layers{border:1px solid #112f4826;border-radius:6px;box-shadow:0 2px 6px #102d4936}
+#mapWrap .leaflet-bar a{color:var(--navy);width:36px;height:36px;line-height:36px}
+#mapWrap .leaflet-control-layers input{width:auto;min-height:auto}
+#mapWrap .leaflet-control-layers-toggle{width:36px;height:36px}
+#mapWrap .leaflet-popup-content-wrapper{border-radius:10px;color:var(--text)}
+#mapWrap .leaflet-popup-content{font-size:14px;line-height:1.6}
+#mapWrap .leaflet-control-attribution{font-size:10px}
+#gridBar{direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;background:var(--navy);padding:0 14px;color:#e9f6ff;font:12px "JetBrains Mono",Consolas,monospace}
+#gridBar b{color:#88e1e0;font-weight:500}
+#gridBar span{white-space:nowrap}
+#mapCross{position:absolute;inset:0 0 32px;z-index:450;pointer-events:none;display:grid;place-items:center;color:#123c5a;filter:drop-shadow(0 0 1px white) drop-shadow(0 0 1px white)}
+#pdfView .pdRow{gap:8px}
+.pdRow strong{display:flex;gap:8px;align-items:center}
+#pdfView #pdDay{flex:0 1 154px;margin-inline-start:auto;font:14px "Segoe UI",sans-serif!important;min-width:0}
+#pdfView .pdButtons{display:grid;grid-template-columns:1fr 1fr}
+#pdfView #pdExport{background:#eef7ff;color:#00639c;border:1px solid #a8cde5}
+#pdfView #pdAdd,#pdfView #pdExport{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;padding:9px 5px;width:100%}
+#pdfView #pdSync,#pdfView #pdClear{background:none;border:0;font-size:13px;padding:5px;display:flex;gap:6px;align-items:center;min-height:36px}
+#pdfView #pdSync{color:var(--accent)}
+#pdfView #pdClear,#pdErrors,#pdWhy{color:var(--danger)}
+#pdfView #pdFit{color:var(--accent);width:44px;min-height:42px;display:grid;place-items:center;padding:0;font-size:0;background:var(--ice);border-color:#b4d6eb}
+#pdState,#pdStatus,#pdCount,#pdExportInfo,#pdfView small{color:var(--muted);font-size:13px;opacity:1}
+#pdfView .pdCountRow{margin:12px 0 0;border-top:1px solid #e1e8ef;padding-top:7px}
+#pdList .pdItem{padding:12px 0;margin:0;gap:5px;flex-wrap:nowrap}
+#pdList .pdItem.pdFinished{padding-inline:7px;background:#f6f0fd}
+#pdfView #pdList .pdItem button:first-child{min-width:0;line-height:1.6}
+#pdfView .pdItem button:last-child{padding:0;width:32px;min-height:36px;color:var(--muted);background:transparent;border:0;font-size:21px}
+#pdfView .pdItem button:last-child:hover{color:var(--danger);background:#fcecee}
+.pdItem .pdCall,.pdInfo .pdCall{background:#e3f5f1;color:#006050!important;padding:8px;display:inline-flex;align-items:center;gap:5px;font:600 13px "Segoe UI",sans-serif}
+.pdInfo .pdCall::before,.pdItem .pdCall::before{width:16px;height:16px}
+.pdBadge{border-radius:5px}
+.modal-overlay{background:rgba(9,35,57,.54);backdrop-filter:blur(3px)}
+.modal-box{max-height:92dvh;overflow:auto;margin:0;padding:22px;box-shadow:0 12px 62px #081f3936}
+#authOverlay{background:linear-gradient(120deg,#0b2945,#07567a 64%,#006c78);overflow:auto}
+#authTerrain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#authOverlay .modal-box{padding:30px;max-width:400px!important;max-height:94dvh;border:0;border-radius:14px}
+.authBrand{display:flex;direction:ltr;align-items:center;gap:10px;margin-bottom:24px;color:var(--navy);font-size:24px}
+.authBrand svg{background:var(--navy);border-radius:8px;padding:4px;width:42px;height:42px}
+#authOverlay h3{font-size:21px!important}
+#authOverlay label{font-weight:600;color:var(--text)!important}
+#authOverlay input{margin-bottom:14px!important;direction:ltr;text-align:start}
+#authOverlay #authName{direction:inherit}
+#authOverlay #btnLangAuth{top:33px!important;left:auto!important;right:30px;min-height:34px;border-radius:6px!important}
+#authOverlay #btnAuthReset{font-size:14px!important;color:var(--accent)!important;margin:0!important}
+#authOverlay .row{margin-top:4px!important}
+#authOverlay #btnAuthLogin,#authOverlay #btnAuthSignup{min-height:45px}
+#viewTabTransactions,[data-i18n="list_title"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%205H4v16h16V5h-4M9%203h6v4H9zM8%2012l1%201%202-2m2%201h3M8%2017l1%201%202-2m2%201h3%22%2F%3E%3C%2Fsvg%3E")}
+#pdTab,.pdRow strong{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%202h9l5%205v15H5zM14%202v6h5M8%2012h8M8%2016h5%22%2F%3E%3C%2Fsvg%3E")}
+[id^="viewTab_"],#elevAreaTitle{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2019%2010%205l5%209%203-5%204%2010zM7%2011l3%202%202-2M16%205h5M18%203v4%22%2F%3E%3C%2Fsvg%3E")}
+#viewTabDrawing,[data-i18n="draw_title"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204h4v4H3zM17%202h4v4h-4zM5%2017h4v4H5zM17%2015h4v4h-4zM7%206l10-2M5%208l2%209M9%2019l8-2M19%206v9M9%2016l7-8%22%2F%3E%3C%2Fsvg%3E")}
+#viewTabSurvey,[data-i18n="sn_title"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M11%204H4v17h16v-8M10%2015l1-4L19%203l3%203-8%208zM17%205l3%203M8%2018h7%22%2F%3E%3C%2Fsvg%3E")}
+#btnHelp{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202a10%2010%200%201%200%20.01%200M9%209a3%203%200%201%201%204%203q-1%20.4-1%202m0%203h.01%22%2F%3E%3C%2Fsvg%3E")}
+#btnLogout{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%204H4v16h6M10%2012h11m-4-4%204%204-4%204%22%2F%3E%3C%2Fsvg%3E")}
+#btnToggleMap{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%209V3h6m6%200h6v6M3%2015v6h6m6%200h6v-6%22%2F%3E%3C%2Fsvg%3E")}
+.wideMap #btnToggleMap{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%203v6H3m18%200h-6V3M3%2015h6v6m6%200v-6h6%22%2F%3E%3C%2Fsvg%3E")}
+#btnMyLocation,[data-i18n="draw_coord_title"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204a8%208%200%201%200%20.01%200M12%209a3%203%200%201%200%20.01%200M12%201v3m0%2016v3M1%2012h3m16%200h3%22%2F%3E%3C%2Fsvg%3E")}
+#btnZoomExtent{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%208V3h5m10%200h5v5M2%2016v5h5m10%200h5v-5M7%209l8-2%202%208-8%202z%22%2F%3E%3C%2Fsvg%3E")}
+#btnNearest{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011%2021%203l-8%2018-2-8z%22%2F%3E%3C%2Fsvg%3E")}
+#btnResetNorth{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202%204%2021l8-5%208%205zM12%202v14%22%2F%3E%3C%2Fsvg%3E")}
+#pdAdd{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-7%205-5%205%205M4%2015v6h16v-6%22%2F%3E%3C%2Fsvg%3E")}
+#pdSync{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011a9%209%200%200%201%2016-5l2%203m0-6v6h-6M21%2013a9%209%200%200%201-16%205l-2-3m0%206v-6h6%22%2F%3E%3C%2Fsvg%3E")}
+#pdExport{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2015v6h16v-6%22%2F%3E%3C%2Fsvg%3E")}
+#advAdd>summary{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v18M3%2012h18%22%2F%3E%3C%2Fsvg%3E")}
+#advLegend>summary,[data-i18n="draw_saved"]{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206%2012%202l9%204-9%204zM3%2011l9%204%209-4M3%2016l9%205%209-5%22%2F%3E%3C%2Fsvg%3E")}
+#advTools>summary{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h4m4%200h10M3%2012h10m4%200h4M3%2018h4m4%200h10M7%204h4v4H7zm6%206h4v4h-4zm-6%206h4v4H7z%22%2F%3E%3C%2Fsvg%3E")}
+#pdClear{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h18m-13%200V3h8v3M6%206l1%2015h10l1-15M10%2010v7m4-7v7%22%2F%3E%3C%2Fsvg%3E")}
+#pdFit{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%203a7%207%200%201%200%20.01%200M15%2015l6%206%22%2F%3E%3C%2Fsvg%3E")}
+.pdCall{--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h4l2%205-3%202q2%205%206%206l2-3%205%202v4q0%203-4%202Q6%2018%203%207q-1-4%202-4z%22%2F%3E%3C%2Fsvg%3E")}
+:is(#empty,#pdList.pdEmpty){--toolIcon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%205h16v15H4zM8%203v4m8-4v4M4%2010h16M9%2015h6m-3-3v6%22%2F%3E%3C%2Fsvg%3E")}
+#viewTabTransactions::before,[data-i18n="list_title"]::before,#pdTab::before,.pdRow strong::before,[id^="viewTab_"]::before,#elevAreaTitle::before,#viewTabDrawing::before,[data-i18n="draw_title"]::before,#viewTabSurvey::before,[data-i18n="sn_title"]::before,#btnHelp::before,#btnLogout::before,#btnToggleMap::before,.wideMap #btnToggleMap::before,#btnMyLocation::before,[data-i18n="draw_coord_title"]::before,#btnZoomExtent::before,#btnNearest::before,#btnResetNorth::before,#pdAdd::before,#pdSync::before,#pdExport::before,#advAdd>summary::before,#advLegend>summary::before,[data-i18n="draw_saved"]::before,#advTools>summary::before,#pdClear::before,#pdFit::before,.pdCall::before,:is(#empty,#pdList.pdEmpty)::before{content:"";display:inline-block;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--toolIcon) center/contain no-repeat;mask:var(--toolIcon) center/contain no-repeat}
+#pdSync::before,#pdClear::before{width:16px;height:16px}
+@media(max-width:900px){
+ :root{--top:56px;--tabs:60px}
+ #appRoot{display:block;height:auto;overflow:visible}
+ header{height:var(--top);padding:0 12px;gap:8px}
+ header .brand-icon,header svg{width:33px;height:33px}
+ header h1{font-size:18px}
+ header p{font-size:11px}
+ #currentUserLabel{max-width:110px!important}
+ #viewTabs{position:sticky;top:var(--top);height:var(--tabs);padding:0}
+ #viewTabs .tab-btn{flex:1 1 0;flex-direction:column;font-size:13px;gap:4px;padding:4px 0}
+ #mapWrap{height:clamp(302px,40dvh,470px)}
+ #appRoot.wideMap #mapWrap{height:calc(100dvh - var(--top) - var(--tabs))}
+ .panel{max-width:650px;margin:auto;padding:11px;overflow:visible}
+ .card{padding:14px;margin-bottom:10px}
+ .card h3,.pdRow:first-child{margin-bottom:10px;padding-bottom:9px}
+ #gridBar{padding:0 10px;font-size:11px}
+ input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdCheck textarea{font-size:16px!important}
+ #mapWrap #btnToggleMap{top:10px}
+ #mapWrap #btnMyLocation{top:57px!important}
+ #mapWrap #btnZoomExtent{top:104px!important}
+ #mapWrap #btnNearest{top:151px!important}
+ #mapWrap #btnResetNorth{top:198px!important}
+ #mapWrap .map-fab{right:9px}
+ #mapWrap .leaflet-popup-content{margin:12px 20px 12px 16px}
+ .pdInfo{line-height:1.45}
+ #nearestBanner{left:10px;right:10px;font-size:13px!important}
+}
+@media(max-width:530px){
+ #currentUserLabel{max-width:0!important}
+ header{gap:6px}
+ #gridBar{font-size:10.5px}
+ #viewTabs .tab-btn{font-size:12px}
+ .pdItem .pdCall{padding:7px;font-size:12px}
+ #pdCount{line-height:1.45}
+ .modal-box{padding:18px}
+}
+@media(max-width:365px){
+ #gridBar{font-size:9px}
+ #viewTabs .tab-btn{font-size:11px}
+ header{padding:0 7px;gap:4px}
+ header button{min-width:32px}
+ .card{padding:11px}
+ #pdfView #pdDay{flex-basis:138px}
+ #pdfView #pdExport,#pdfView #pdAdd{font-size:12px}
+ .pdItem .pdCall::before{display:none}
+ .pdItem .pdCall{font-size:11px}
+ #authOverlay .modal-box{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+#empty::before,#pdList.pdEmpty::before{display:block;width:30px;height:30px;margin:0 auto 10px}
+#pdfView .syncHint{display:block;margin-top:10px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;line-height:1.65}
+#pdfView .pdCountRow:has(#pdClear[hidden]){display:none}
+#pdCount{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--text)}
+#pdCount em{font-style:normal;color:#6a28a7}
+#pdfView #pdClear{font-size:12px}
+#pdfView #pdSearch{font-size:14px!important}
+#pdList .pdItem small{display:inline-block;max-width:100%;font-size:12px}
+#pdList .pdItem.pdFinished .pdSummary small{text-decoration:line-through;text-decoration-color:#8d43c5}
+#pdfView #pdState:empty{display:none}
+#pdState[data-ok="true"]{color:#00675f}
+#pdState[data-ok="true"]::before{content:"";display:inline-block;width:7px;height:7px;background:#087b6a;border-radius:50%;margin-inline-end:6px}
+#pdSync{margin-inline-end:auto}
+#gridBar{font-variant-numeric:tabular-nums}
+#mapWrap .leaflet-control-layers input[type=radio]{min-height:0!important;width:auto!important;padding:0!important}
+#mapWrap .leaflet-popup-content button{max-width:100%}
+#mapWrap .leaflet-popup-content .btn-small{font-size:13px;padding:7px 10px;min-height:34px}
+#mapWrap .leaflet-popup-content-wrapper{max-height:calc(100dvh - 180px);overflow:auto}
+#pdCheck{margin:auto}
+#pdCheck::backdrop{background:rgba(9,35,57,.6)}
+#authOverlay #btnLangAuth{min-width:42px}
+#authOverlay input[type=email],#authOverlay input[type=password]{text-align:left}
+#authOverlay .modal-box,#pdCheck,.modal-box{overscroll-behavior:contain}
+@media(max-width:900px){
+ #mapWrap .leaflet-popup-content-wrapper{max-height:calc(clamp(302px,40dvh,470px) - 66px)}
+ .wideMap #mapWrap .leaflet-popup-content-wrapper{max-height:calc(100dvh - 196px)}
+
+ #pdfView #pdSearch{font-size:16px!important}
+}
+@media(min-width:901px){
+ #mapWrap .map-fab:hover::after,#mapWrap .map-fab:focus-visible::after{
+ content:attr(aria-label);position:absolute;right:49px;top:5px;font-size:13px;line-height:1.6;font-weight:600;background:var(--navy);color:white;padding:5px 10px;white-space:nowrap;border-radius:5px;pointer-events:none}
+}
+
+
+
+#empty::before,#pdList.pdEmpty::before{display:block!important;margin:0 auto 12px!important;width:32px!important;height:32px!important}
+#pdfView #pdClear[hidden]{display:none!important}
+#appRoot .panel, #authOverlay .modal-box{scrollbar-width:thin}
+#mapWrap .leaflet-control-layers label{display:flex;align-items:center;gap:5px}
+@media(max-width:530px){#gridBar{font-weight:500}#viewTabs .tab-btn{font-weight:700}}
 </style>
 </head>
 <body>
 
 <div id="authOverlay" class="modal-overlay" style="display:flex; z-index:3000;">
-  <div class="modal-box" style="max-width:360px; position:relative;">
+<svg id="authTerrain" aria-hidden="true" viewBox="0 0 1400 850" preserveAspectRatio="xMidYMid slice" fill="none"><defs><pattern id="surveyGrid" width="58" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(16)"><path d="M58 0H0V58" stroke="#72cdfd" stroke-opacity=".12"/></pattern></defs><rect width="100%" height="100%" fill="url(#surveyGrid)"/><g transform="translate(110 140) rotate(-32)" stroke="#82e5ee"><path stroke-opacity=".37" transform="scale(0.240)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.325)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.410)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.495)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.580)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(0.665)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.750)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.835)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.920)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.005)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(1.090)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.175)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.260)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.345)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.430)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(1.515)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.600)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.685)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.770)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.855)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(1.940)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.025)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.110)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.195)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.280)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(2.365)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.450)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.535)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.620)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.705)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(2.790)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.875)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.960)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path d="M-47 38 105 3 123 97 -26 129Z" fill="#66eddd" fill-opacity=".08" stroke-width="1.4"/><circle cx="-47" cy="38" r="4" fill="#104763" stroke-width="2"/><circle cx="105" cy="3" r="4" fill="#104763" stroke-width="2"/><circle cx="123" cy="97" r="4" fill="#104763" stroke-width="2"/><circle cx="-26" cy="129" r="4" fill="#104763" stroke-width="2"/></g><g transform="translate(1290 730) rotate(148)" stroke="#82e5ee"><path stroke-opacity=".37" transform="scale(0.240)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.325)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.410)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.495)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.580)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(0.665)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.750)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.835)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(0.920)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.005)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(1.090)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.175)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.260)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.345)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.430)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(1.515)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.600)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.685)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.770)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(1.855)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(1.940)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.025)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.110)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.195)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.280)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(2.365)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.450)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.535)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.620)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.705)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".37" transform="scale(2.790)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.875)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path stroke-opacity=".16" transform="scale(2.960)" vector-effect="non-scaling-stroke" d="M-178 -35C-150 -150 -48 -104 34 -150S245 -148 215 -18 108 20 60 96 -95 180 -117 122 -212 89 -178 -35Z"/><path d="M-47 38 105 3 123 97 -26 129Z" fill="#66eddd" fill-opacity=".08" stroke-width="1.4"/><circle cx="-47" cy="38" r="4" fill="#104763" stroke-width="2"/><circle cx="105" cy="3" r="4" fill="#104763" stroke-width="2"/><circle cx="123" cy="97" r="4" fill="#104763" stroke-width="2"/><circle cx="-26" cy="129" r="4" fill="#104763" stroke-width="2"/></g></svg>
+<div class="modal-box" style="max-width:360px; position:relative;"><div class="authBrand"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" fill="none" stroke-linejoin="round"><path d="M3 26 20 35 37 26" stroke="#40d9cf" stroke-width="3"/><path d="M3 19 20 28 37 19" stroke="#75c6ff" stroke-width="3"/><path d="M3 12 20 3 37 12 20 21Z" fill="#eef9ff"/><circle cx="20" cy="12" r="3.7" fill="#087bb7"/></svg>SurveyPoint</div>
     <button id="btnLangAuth" title="Switch language" style="position:absolute; top:14px; left:14px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:6px 10px; font-size:12px; font-family:inherit; cursor:pointer;">EN</button>
-    <h3 data-i18n="auth_title" style="margin:0 0 4px; font-size:17px; color:var(--accent);">🔐 تسجيل الدخول</h3>
+    <h3 data-i18n="auth_title" style="margin:0 0 4px; font-size:17px; color:var(--accent);">تسجيل الدخول</h3>
     <p data-i18n="auth_subtitle" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">كل مستخدم معاملاته الخاصة</p>
     <label id="authNameLabel" data-i18n="auth_name_label" style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">الاسم (عند إنشاء حساب جديد)</label>
     <input id="authName" type="text" data-i18n-ph="auth_name_ph" placeholder="اسمك" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:14px; margin-bottom:10px;" autocomplete="name">
@@ -277,45 +499,45 @@
 <div id="appRoot" style="display:none;">
 
 <header>
-  <div class="brand-icon">📍</div>
+  <div class="brand-icon"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" fill="none" stroke-linejoin="round"><path d="M3 26 20 35 37 26" stroke="#40d9cf" stroke-width="3"/><path d="M3 19 20 28 37 19" stroke="#75c6ff" stroke-width="3"/><path d="M3 12 20 3 37 12 20 21Z" fill="#eef9ff"/><circle cx="20" cy="12" r="3.7" fill="#087bb7"/></svg></div>
   <div>
-    <h1 data-i18n="app_title">متابعة مواقع المعاملات</h1>
+    <h1 dir="ltr">SurveyPoint</h1>
     <p data-i18n="app_subtitle">نظام UTM Zone 40N — الشارقة</p>
   </div>
   <span id="currentUserLabel" style="margin-right:auto; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;"></span>
-  <button id="btnHelp" data-i18n-title="help_title" title="مساعدة" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:15px; font-family:inherit; cursor:pointer; flex-shrink:0; font-weight:700;">❓</button>
+  <button id="btnHelp" data-i18n-title="help_title" title="مساعدة" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:15px; font-family:inherit; cursor:pointer; flex-shrink:0; font-weight:700;"></button>
   <button id="btnLang" title="Switch language" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:12.5px; font-family:inherit; cursor:pointer; flex-shrink:0;">EN</button>
-  <button id="btnLogout" data-i18n-title="logout_title" title="تسجيل الخروج" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:12.5px; font-family:inherit; cursor:pointer; flex-shrink:0;"><span data-i18n="btn_logout">خروج 🚪</span></button>
+  <button id="btnLogout" data-i18n-title="logout_title" title="تسجيل الخروج" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:12.5px; font-family:inherit; cursor:pointer; flex-shrink:0;"><span data-i18n="btn_logout">خروج </span></button>
 </header>
+
+<div class="tabs" style="margin:12px 16px 0; flex-wrap:wrap;" id="viewTabs">
+
+  <button class="tab-btn active" id="viewTabTransactions" data-i18n="tab_transactions">المعاملات</button>
+  <button class="tab-btn" id="pdTab">ملفات PDF</button>
+  <!-- تبويبات المناطق (مناسيب) تُضاف هنا تلقائياً من ELEVATION_AREAS عبر الجافاسكربت -->
+</div>
 
 <div id="mapWrap">
   <div id="map"><div class="loading" data-i18n="map_loading">جاري تحميل الخريطة...</div></div>
-  <button id="btnToggleMap" class="map-fab" data-i18n="btn_expand_map">🔽 تكبير الخريطة</button>
-  <button id="btnMyLocation" class="map-fab" data-i18n="fab_loc" data-i18n-title="loc_title" title="موقعي الحالي">📍 موقعي</button>
-  <button id="btnNearest" class="map-fab" data-i18n="fab_nearest" data-i18n-title="nearest_title" title="أقرب معاملة لي">📏 الأقرب</button>
-  <button id="btnResetNorth" style="display:none;" class="map-fab" data-i18n="fab_north" data-i18n-title="north_title" title="إعادة توجيه الشمال">🧭 الشمال</button>
-  <button id="btnZoomExtent" class="map-fab" data-i18n="fab_extent" data-i18n-title="extent_title" title="عرض كل النقاط">🔎 عرض الكل</button>
-</div>
-
-<div class="tabs" style="margin:12px 16px 0; flex-wrap:wrap;" id="viewTabs">
-  <button class="tab-btn" id="pdTab">معاملات PDF</button>
-  <button class="tab-btn active" id="viewTabTransactions" data-i18n="tab_transactions">📋 المعاملات</button>
-  <!-- تبويبات المناطق (مناسيب) تُضاف هنا تلقائياً من ELEVATION_AREAS عبر الجافاسكربت -->
+<div id="mapCross" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path stroke="currentColor" stroke-width="1.6" d="M9 0v6m0 6v6M0 9h6m6 0h6"/></svg></div><div id="gridBar"><b>UTM 40N</b><span id="gridCoords" style="white-space:pre">E —   N —</span><span>WGS 84</span></div>
+  <button id="btnToggleMap" class="map-fab" data-i18n="btn_expand_map">تكبير الخريطة</button>
+  <button id="btnMyLocation" class="map-fab" data-i18n="fab_loc" data-i18n-title="loc_title" title="موقعي الحالي">موقعي</button>
+  <button id="btnNearest" class="map-fab" data-i18n="fab_nearest" data-i18n-title="nearest_title" title="أقرب معاملة لي">الأقرب</button>
+  <button id="btnResetNorth" style="display:none;" class="map-fab" data-i18n="fab_north" data-i18n-title="north_title" title="إعادة توجيه الشمال">الشمال</button>
+  <button id="btnZoomExtent" class="map-fab" data-i18n="fab_extent" data-i18n-title="extent_title" title="عرض كل النقاط">عرض الكل</button>
 </div>
 
 <section class="panel" id="pdfView" dir="rtl" style="display:none">
  <div class="card">
   <div class="pdRow"><strong>معاملات اليوم</strong><input type="date" id="pdDay" aria-label="تاريخ العمل"></div>
   <input hidden type="file" id="pdFiles" multiple accept=".pdf,application/pdf" style="display:none">
-  <div class="pdRow"><button id="pdAdd" class="btn-primary">＋ إضافة ملفات PDF</button><button id="pdStop" hidden>إيقاف</button></div>
-  <small>اختر ملفاً أو عدة ملفات. تتزامن بيانات القطع حسب يوم العمل مع حسابك، دون رفع ملفات PDF الأصلية.</small><div class="pdRow"><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small></div>
+<div class="pdRow pdButtons"><button id="pdAdd" class="btn-primary">إضافة PDF</button><button id="pdExport" disabled>تصدير TXT</button></div><div class="pdRow"><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small><button id="pdStop" hidden>إيقاف</button></div>
   <progress hidden id="pdProgress"></progress><div role="status" id="pdStatus"></div>
   <details id="pdErrors" hidden><summary>ملفات تحتاج مراجعة</summary><div></div></details>
-  <button id="pdExport" class="btn-primary" disabled style="width:100%;margin:10px 0 4px">تصدير كل إحداثيات اليوم · TXT</button>
   <small id="pdExportInfo" role="status" style="display:block;overflow-wrap:anywhere"></small>
   <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في معاملات اليوم"><button id="pdFit">عرض النتائج</button></div>
-  <div class="pdRow"><b id="pdCount"></b><button id="pdClear">حذف يوم العمل</button></div>
-  <div id="pdList"></div>
+  <div class="pdRow pdCountRow"><b id="pdCount"></b><button id="pdClear">حذف يوم العمل</button></div>
+  <div id="pdList"></div><small class="syncHint">تتزامن بيانات القطع مع حسابك حسب يوم العمل. تبقى ملفات PDF الأصلية على جهازك.</small>
  </div>
 </section>
 <dialog dir="rtl" id="pdCheck">
@@ -330,17 +552,17 @@
 <div class="panel" id="transactionsView">
 
   <div class="card">
-    <h3 data-i18n="list_title">📋 قائمة المعاملات</h3>
+    <h3 data-i18n="list_title">قائمة المعاملات</h3>
     <div class="tabs" id="statusTabs">
-      <button class="tab-btn" id="tabPending" data-tab="pending">⏳ قيد التنفيذ (0)</button>
-      <button class="tab-btn" id="tabDone" data-tab="done">✅ منتهية (0)</button>
+      <button class="tab-btn" id="tabPending" data-tab="pending">قيد التنفيذ (0)</button>
+      <button class="tab-btn" id="tabDone" data-tab="done">منتهية (0)</button>
     </div>
     <div id="list"></div>
-    <div id="empty" style="display:none;" data-i18n="empty_default">لا توجد معاملات بعد — اضغط مطولاً على الخريطة لإضافة أول نقطة 👆</div>
+    <div id="empty" style="display:none;" data-i18n="empty_default">لا توجد معاملات بعد — اضغط مطولاً على الخريطة لإضافة أول نقطة </div>
   </div>
 
   <details class="card adv" id="advAdd">
-    <summary data-i18n="adv_add">➕ إضافة نقطة بالإحداثيات</summary>
+    <summary data-i18n="adv_add">إضافة نقطة بالإحداثيات</summary>
     <div class="row">
       <div>
         <label data-i18n="name_label">اسم / رقم المعاملة</label>
@@ -371,9 +593,9 @@
     </div>
     <button class="btn-primary" id="btnAdd" data-i18n="btn_add">إضافة على الخريطة</button>
     <div id="err"></div>
-    <p style="font-size:12px; color:var(--muted); margin:10px 0 0; line-height:1.7;" data-i18n="lp_hint">💡 أو اضغط مطولاً على الخريطة في المكان المطلوب لإضافة نقطة يدوياً.</p>
+    <p style="font-size:12px; color:var(--muted); margin:10px 0 0; line-height:1.7;" data-i18n="lp_hint">أو اضغط مطولاً على الخريطة في المكان المطلوب لإضافة نقطة يدوياً.</p>
     <div class="adv-sep"></div>
-    <h4 class="adv-h" data-i18n="bulk_title">📥 إضافة عدة معاملات دفعة واحدة</h4>
+    <h4 class="adv-h" data-i18n="bulk_title">إضافة عدة معاملات دفعة واحدة</h4>
     <label data-i18n="bulk_label">ألصق الإحداثيات (كل سطر بصيغة: الاسم,E,N,المرحلة — أو E,N — أو الاسم,E,N)</label>
     <textarea id="bulkInput" rows="4" style="width:100%; padding:9px 10px; border-radius:11px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px; direction:ltr; text-align:left; resize:vertical;" placeholder="407500,2780500&#10;معاملة 55,408200,2781100,3" data-i18n-ph="bulk_ph"></textarea>
     <button class="btn-primary" id="btnBulkAdd" style="margin-top:10px;" data-i18n="btn_bulk_add">إضافة الكل على الخريطة</button>
@@ -381,23 +603,23 @@
   </details>
 
   <details class="card adv" id="advLegend">
-    <summary data-i18n="adv_legend">🎨 ماذا تعني الألوان؟</summary>
+    <summary data-i18n="adv_legend">ماذا تعني الألوان؟</summary>
     <div id="stageLegend" style="display:flex; flex-wrap:wrap; gap:10px; font-size:12px;"></div>
   </details>
 
   <details class="card adv" id="advTools">
-    <summary data-i18n="adv_tools">⚙️ أدوات إضافية</summary>
+    <summary data-i18n="adv_tools">أدوات إضافية</summary>
     <div class="row" style="margin-bottom:10px;">
-      <button class="btn-small" id="btnSelectMode" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_select_mode">🖊️ تحديد للحذف</button>
-      <button class="btn-small" id="btnDeleteSelected" style="background:var(--danger); color:var(--danger-ink); flex:1; display:none;">🗑️ حذف المحدد (0)</button>
+      <button class="btn-small" id="btnSelectMode" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_select_mode">تحديد للحذف</button>
+      <button class="btn-small" id="btnDeleteSelected" style="background:var(--danger); color:var(--danger-ink); flex:1; display:none;">حذف المحدد (0)</button>
       <button class="btn-small" id="btnCancelSelect" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1; display:none;" data-i18n="btn_cancel">إلغاء</button>
     </div>
     <div class="row" style="margin-bottom:10px;">
-      <button class="btn-small" id="btnMarkAllDone" style="background:var(--positive); color:var(--positive-ink); flex:1;" data-i18n="btn_mark_all_done">✅ تحديد الكل كمنتهية</button>
-      <button class="btn-small" id="btnDeleteAll" style="background:var(--danger); color:var(--danger-ink); flex:1;" data-i18n="btn_delete_all">🗑️ حذف كل النقاط</button>
+      <button class="btn-small" id="btnMarkAllDone" style="background:var(--positive); color:var(--positive-ink); flex:1;" data-i18n="btn_mark_all_done">تحديد الكل كمنتهية</button>
+      <button class="btn-small" id="btnDeleteAll" style="background:var(--danger); color:var(--danger-ink); flex:1;" data-i18n="btn_delete_all">حذف كل النقاط</button>
     </div>
     <div class="row" style="margin-bottom:10px;">
-      <button class="btn-small" id="btnExportExcel" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_export_excel">📊 تصدير إلى Excel</button>
+      <button class="btn-small" id="btnExportExcel" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_export_excel">تصدير إلى Excel</button>
     </div>
   </details>
 
@@ -406,7 +628,7 @@
 
 <div class="panel" id="elevationsView" style="display:none;">
   <div class="card">
-    <h3 id="elevAreaTitle">📐 مناسيب الصجعة</h3>
+    <h3 id="elevAreaTitle">مناسيب الصجعة</h3>
     <p style="font-size:13px; color:var(--muted); line-height:1.8; margin:0 0 10px;" data-i18n="elev_desc">
       عرض للرجوع فقط — نقاط منسوب ثابتة، بدون تعديل أو إضافة.
     </p>
@@ -431,16 +653,16 @@
 
 <div class="panel" id="drawingView" style="display:none;">
   <div class="card">
-    <h3 data-i18n="draw_title">🗂️ الرسومات (DXF) — للقراءة فقط</h3>
+    <h3 data-i18n="draw_title">الرسومات (DXF) — للقراءة فقط</h3>
     <p style="font-size:13px; color:var(--muted); line-height:1.8; margin:0 0 10px;" data-i18n="draw_hint">افتح ملف DXF لتظهر خطوطه ونقاطه على الخريطة، ثم اضغط أي نقطة أو نهاية خط لتظهر إحداثياتها. الملف لا يُعدَّل ولا يُرفع لأي مكان — يُقرأ على جهازك فقط.</p>
     <input id="drawFile" type="file" accept=".dxf,.DXF,.dgn,.DGN" style="display:none;">
-    <button class="btn-primary" id="btnOpenDxf" data-i18n="btn_open_dxf">📂 فتح ملف DXF</button>
+    <button class="btn-primary" id="btnOpenDxf" data-i18n="btn_open_dxf">فتح ملف DXF</button>
     <div id="drawStatus" style="font-size:12.5px; color:var(--muted); margin-top:10px; line-height:1.7;"></div>
     <p style="font-size:11.5px; color:var(--muted); margin:10px 0 0; line-height:1.7;" data-i18n="draw_dgn_note">ملف DGN من ميكروستيشن؟ المتصفح لا يقرأ DGN مباشرة. من ميكروستيشن: File ▸ Save As ▸ اختر نوع الملف DXF، ثم افتح ملف الـDXF هنا.</p>
   </div>
 
   <div class="card">
-    <h3 data-i18n="draw_coord_title">📍 الإحداثيات المحددة</h3>
+    <h3 data-i18n="draw_coord_title">الإحداثيات المحددة</h3>
     <div class="pick-grid">
       <span data-i18n="draw_E">شرقي E</span><b id="drawPickE" class="mono">—</b>
       <span data-i18n="draw_N">شمالي N</span><b id="drawPickN" class="mono">—</b>
@@ -450,24 +672,24 @@
     <div id="drawPickNote" style="font-size:12px; color:var(--muted); margin-top:8px;" data-i18n="draw_tap_hint">اضغط على الخريطة بعد فتح الرسم.</div>
     <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; cursor:pointer;">
       <input type="checkbox" id="drawSnapOn" checked style="width:18px; height:18px; accent-color:var(--accent);">
-      <span data-i18n="draw_snap_toggle">📌 الالتقاط لأقرب نقطة في الرسم (أوقفه لأخذ إحداثي حر)</span>
+      <span data-i18n="draw_snap_toggle">الالتقاط لأقرب نقطة في الرسم (أوقفه لأخذ إحداثي حر)</span>
     </label>
     <div class="row" style="margin-top:10px;">
-      <button class="btn-small" id="btnDrawCopy" data-i18n="btn_copy" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1; display:none;">📋 نسخ</button>
-      <button class="btn-small" id="btnDrawZoom" data-i18n="btn_zoom_pick" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;">🔍 تكبير للنقطة</button>
-      <a class="btn-small" id="btnDrawNav" data-i18n="btn_goto" href="#" target="_blank" rel="noopener" style="background:#4285F4; color:#fff; text-decoration:none; flex:1; text-align:center; display:none;">🧭 الذهاب للموقع</a>
+      <button class="btn-small" id="btnDrawCopy" data-i18n="btn_copy" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1; display:none;">نسخ</button>
+      <button class="btn-small" id="btnDrawZoom" data-i18n="btn_zoom_pick" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;">تكبير للنقطة</button>
+      <a class="btn-small" id="btnDrawNav" data-i18n="btn_goto" href="#" target="_blank" rel="noopener" style="background:#4285F4; color:#fff; text-decoration:none; flex:1; text-align:center; display:none;">الذهاب للموقع</a>
     </div>
   </div>
 
   <div class="card">
-    <h3 data-i18n="draw_saved">💾 الرسومات المحفوظة على هذا الجهاز</h3>
+    <h3 data-i18n="draw_saved">الرسومات المحفوظة على هذا الجهاز</h3>
     <div id="drawSavedList"></div>
   </div>
 </div>
 
 <div id="longPressModal" class="modal-overlay" style="display:none;">
   <div class="modal-box">
-    <h3 style="margin:0 0 6px; font-size:15px; color:var(--accent);" data-i18n="lp_title">📍 إضافة نقطة هنا</h3>
+    <h3 style="margin:0 0 6px; font-size:15px; color:var(--accent);" data-i18n="lp_title">إضافة نقطة هنا</h3>
     <div id="lpCoords" class="mono" style="font-size:12.5px; color:var(--muted); margin-bottom:10px;"></div>
     <label data-i18n="name_label">اسم / رقم المعاملة</label>
     <input id="lpName" type="text" data-i18n-ph="lp_name_ph" placeholder="اسم النقطة (اختياري)" style="margin-bottom:10px;">
@@ -481,7 +703,7 @@
     </select>
     <div id="lpErr" style="color:var(--danger); font-size:12px; margin-top:8px; display:none;"></div>
     <div class="row" style="margin-top:12px;">
-      <button id="btnLpAdd" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1;" data-i18n="btn_add_point">➕ إضافة النقطة</button>
+      <button id="btnLpAdd" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1;" data-i18n="btn_add_point">إضافة النقطة</button>
       <button id="btnLpCancel" class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_cancel">إلغاء</button>
     </div>
   </div>
@@ -489,10 +711,10 @@
 
 <div class="panel" id="surveyView" style="display:none;">
   <div class="card">
-    <h3 data-i18n="sn_title">📝 ملاحظات المسح</h3>
+    <h3 data-i18n="sn_title">ملاحظات المسح</h3>
     <p style="font-size:13px; color:var(--muted); line-height:1.8; margin:0 0 10px;" data-i18n="sn_hint">اضغط مطولاً على أي مكان في الخريطة لتسجيل ملاحظة مسح بإحداثياته ورقم الأرض والمنسوب. تُحفظ دائماً في حسابك وتقدر ترجع لها وقت الحاجة. على الخريطة: السطر العلوي في العلامة هو المنسوب (بخط كبير) والسفلي الملاحظة (بخط صغير).</p>
     <div style="font-size:13px; color:var(--muted);"><span data-i18n="sn_count">عدد الملاحظات:</span> <b id="svCount" class="mono" style="color:var(--text);">0</b></div>
-    <button class="btn-small" id="btnSvExport" data-i18n="btn_export_survey" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); width:100%; margin-top:10px;">📊 تصدير ملاحظات المسح إلى Excel</button>
+    <button class="btn-small" id="btnSvExport" data-i18n="btn_export_survey" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); width:100%; margin-top:10px;">تصدير ملاحظات المسح إلى Excel</button>
   </div>
   <div class="card">
     <div id="svList"></div>
@@ -501,7 +723,7 @@
 
 <div id="surveyModal" class="modal-overlay" style="display:none;">
   <div class="modal-box">
-    <h3 id="svTitle" style="margin:0 0 6px; font-size:15px; color:var(--accent);">📝 ملاحظة مسح جديدة</h3>
+    <h3 id="svTitle" style="margin:0 0 6px; font-size:15px; color:var(--accent);">ملاحظة مسح جديدة</h3>
     <div id="svCoords" class="mono" style="font-size:12.5px; color:var(--muted); margin-bottom:10px;"></div>
     <label data-i18n="sn_land">رقم الأرض</label>
     <input id="svLand" type="text" data-i18n-ph="sn_land_ph" placeholder="مثال: 12">
@@ -513,9 +735,9 @@
     <textarea id="svNote" rows="4" data-i18n-ph="notes_ph" placeholder="اكتب ملاحظاتك هنا..." style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:14px; resize:vertical;"></textarea>
     <div id="svErr" style="color:var(--danger); font-size:12px; margin-top:8px; display:none;"></div>
     <div class="row" style="margin-top:12px;">
-      <button id="btnSvSave" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1;" data-i18n="btn_save">💾 حفظ</button>
+      <button id="btnSvSave" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1;" data-i18n="btn_save">حفظ</button>
       <button id="btnSvCancel" class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_cancel">إلغاء</button>
-      <button id="btnSvDelete" class="btn-small btn-del" style="flex:0 0 auto; display:none;" data-i18n="btn_delete_point">🗑️ حذف</button>
+      <button id="btnSvDelete" class="btn-small btn-del" style="flex:0 0 auto; display:none;" data-i18n="btn_delete_point">حذف</button>
     </div>
   </div>
 </div>
@@ -532,23 +754,23 @@
 
 <div id="helpModal" class="modal-overlay" style="display:none;">
   <div class="modal-box" style="max-height:85vh; overflow-y:auto;">
-    <h3 style="margin:0 0 10px; font-size:17px; color:var(--accent);" data-i18n="help_title">❓ كيف أستخدم التطبيق؟</h3>
+    <h3 style="margin:0 0 10px; font-size:17px; color:var(--accent);" data-i18n="help_title">كيف أستخدم التطبيق؟</h3>
     <ol class="help-list">
-      <li data-i18n="help_1">👆 لإضافة نقطة: اضغط مطولاً على الخريطة، اكتب الاسم، اختر المرحلة ثم اضغط "إضافة".</li>
-      <li data-i18n="help_2">🔵 اضغط على أي نقطة ملوّنة لتظهر خياراتها (الذهاب إليها، إنهاؤها...).</li>
-      <li data-i18n="help_3">✅ عند الضغط على "إنهاء" تصير النقطة بنفسجية — يعني انتهت.</li>
-      <li data-i18n="help_4">📍 زر "موقعي" يوريك مكانك على الخريطة.</li>
-      <li data-i18n="help_5">📐 تبويب "المناسيب": اضغط قرب أي نقطة لتشوف منسوبها.</li>
-      <li data-i18n="help_6">📝 تبويب "ملاحظات المسح": اضغط مطولاً لتسجّل منسوباً وملاحظة في أي مكان.</li>
+      <li data-i18n="help_1">لإضافة نقطة: اضغط مطولاً على الخريطة، اكتب الاسم، اختر المرحلة ثم اضغط "إضافة".</li>
+      <li data-i18n="help_2">اضغط على أي نقطة ملوّنة لتظهر خياراتها (الذهاب إليها، إنهاؤها...).</li>
+      <li data-i18n="help_3">عند الضغط على "إنهاء" تصير النقطة بنفسجية — يعني انتهت.</li>
+      <li data-i18n="help_4">زر "موقعي" يوريك مكانك على الخريطة.</li>
+      <li data-i18n="help_5">تبويب "المناسيب": اضغط قرب أي نقطة لتشوف منسوبها.</li>
+      <li data-i18n="help_6">تبويب "ملاحظات المسح": اضغط مطولاً لتسجّل منسوباً وملاحظة في أي مكان.</li>
       <li data-i18n="help_7">⋯ زر "المزيد" في كل نقطة فيه بقية الخيارات (ملاحظة، تغيير المرحلة، حذف).</li>
     </ol>
-    <button id="btnHelpClose" class="btn-small" style="background:var(--accent); color:var(--accent-ink); width:100%; margin-top:12px; padding:13px;" data-i18n="btn_help_close">فهمت 👍</button>
+    <button id="btnHelpClose" class="btn-small" style="background:var(--accent); color:var(--accent-ink); width:100%; margin-top:12px; padding:13px;" data-i18n="btn_help_close">فهمت</button>
   </div>
 </div>
 
 <div id="pwModal" class="modal-overlay" style="display:none; z-index:2600;">
   <div class="modal-box">
-    <h3 style="margin:0 0 6px; font-size:17px; color:var(--accent);" data-i18n="pw_title">🔒 تبويب محمي</h3>
+    <h3 style="margin:0 0 6px; font-size:17px; color:var(--accent);" data-i18n="pw_title">تبويب محمي</h3>
     <p style="font-size:13px; color:var(--muted); line-height:1.7; margin:0 0 12px;" data-i18n="pw_hint">هذا التبويب يحتاج كلمة مرور. اطلبها من المسؤول.</p>
     <input id="pwInput" type="password" data-i18n-ph="pw_ph" placeholder="كلمة المرور" autocomplete="off">
     <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; cursor:pointer;">
@@ -565,11 +787,11 @@
 
 <div id="notesModal" class="modal-overlay" style="display:none;">
   <div class="modal-box">
-    <h3 style="margin:0 0 4px; font-size:15px; color:var(--accent);" data-i18n="notes_title">📝 ملاحظات المعاملة</h3>
+    <h3 style="margin:0 0 4px; font-size:15px; color:var(--accent);" data-i18n="notes_title">ملاحظات المعاملة</h3>
     <div id="notesModalName" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
     <textarea id="notesModalText" rows="5" placeholder="اكتب ملاحظاتك هنا..." data-i18n-ph="notes_ph" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:14px; resize:vertical;"></textarea>
     <div class="row" style="margin-top:10px;">
-      <button id="btnNotesSave" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1;" data-i18n="btn_save">💾 حفظ</button>
+      <button id="btnNotesSave" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1;" data-i18n="btn_save">حفظ</button>
       <button id="btnNotesCancel" class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_cancel">إلغاء</button>
     </div>
   </div>
@@ -577,7 +799,7 @@
 
 <div id="stageModal" class="modal-overlay" style="display:none;">
   <div class="modal-box">
-    <h3 style="margin:0 0 4px; font-size:15px; color:var(--accent);" data-i18n="stage_modal_title">✏️ تعديل مرحلة المعاملة</h3>
+    <h3 style="margin:0 0 4px; font-size:15px; color:var(--accent);" data-i18n="stage_modal_title">تعديل مرحلة المعاملة</h3>
     <div id="stageModalName" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
     <select id="stageModalSelect">
       <option value="1" data-i18n="stage_opt_1">1️⃣ المرحلة الأولى</option>
@@ -587,7 +809,7 @@
       <option value="5" data-i18n="stage_opt_5">5️⃣ المرحلة الخامسة</option>
     </select>
     <div class="row" style="margin-top:10px;">
-      <button id="btnStageSave" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1;" data-i18n="btn_save">💾 حفظ</button>
+      <button id="btnStageSave" class="btn-small" style="background:var(--accent); color:var(--accent-ink); flex:1;" data-i18n="btn_save">حفظ</button>
       <button id="btnStageCancel" class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); flex:1;" data-i18n="btn_cancel">إلغاء</button>
     </div>
   </div>
@@ -602,8 +824,8 @@ proj4.defs("EPSG:32640", "+proj=utm +zone=40 +datum=WGS84 +units=m +no_defs");
 let lang = localStorage.getItem('app_lang') || 'ar';
 
 const TRANSLATIONS = {
-  auth_title: { ar:'🔐 تسجيل الدخول', en:'🔐 Sign In' },
-  auth_subtitle: { ar:'كل مستخدم معاملاته الخاصة', en:'Each user only sees their own transactions.' },
+  auth_title: { ar:'تسجيل الدخول', en:'Sign In' },
+  auth_subtitle: { ar:'سجّل الدخول للوصول إلى معاملاتك وخرائطك.', en:'Each user only sees their own transactions.' },
   auth_name_label: { ar:'الاسم (عند إنشاء حساب جديد)', en:'Name (for new account)' },
   auth_name_ph: { ar:'اسمك', en:'Your name' },
   auth_email_label: { ar:'البريد الإلكتروني', en:'Email' },
@@ -612,19 +834,19 @@ const TRANSLATIONS = {
   btn_signup: { ar:'حساب جديد', en:'Sign Up' },
   btn_forgot: { ar:'نسيت كلمة المرور؟', en:'Forgot password?' },
   app_title: { ar:'متابعة مواقع المعاملات', en:'Transaction Location Tracker' },
-  app_subtitle: { ar:'نظام UTM Zone 40N — الشارقة', en:'UTM Zone 40N System — Sharjah' },
+  app_subtitle: { ar:'المسح الميداني · الشارقة', en:'Field survey · Sharjah' },
   logout_title: { ar:'تسجيل الخروج', en:'Sign out' },
-  btn_logout: { ar:'خروج 🚪', en:'Sign out 🚪' },
+  btn_logout: { ar:'خروج ', en:'Sign out ' },
   map_loading: { ar:'جاري تحميل الخريطة...', en:'Loading map...' },
-  btn_expand_map: { ar:'🔽 تكبير الخريطة', en:'🔽 Expand map' },
-  btn_collapse_map: { ar:'🔼 إظهار القوائم', en:'🔼 Show lists' },
+  btn_expand_map: { ar:'تكبير الخريطة', en:'Expand map' },
+  btn_collapse_map: { ar:'إظهار القوائم', en:'Show lists' },
   loc_title: { ar:'موقعي الحالي', en:'My location' },
   nearest_title: { ar:'أقرب معاملة لي', en:'Nearest transaction' },
   north_title: { ar:'إعادة توجيه الشمال', en:'Reset north' },
   extent_title: { ar:'عرض كل النقاط', en:'Zoom to all points' },
-  tab_transactions: { ar:'📋 المعاملات', en:'📋 Transactions' },
-  tab_elevations: { ar:'📐 مناسيب الصجعة', en:'📐 Al Sajaa Elevations' },
-  add_title: { ar:'➕ إضافة معاملة جديدة', en:'➕ Add new transaction' },
+  tab_transactions: { ar:'المعاملات', en:'Transactions' },
+  tab_elevations: { ar:'مناسيب الصجعة', en:'Al Sajaa Elevations' },
+  add_title: { ar:'إضافة معاملة جديدة', en:'Add new transaction' },
   name_label: { ar:'اسم / رقم المعاملة', en:'Transaction name / number' },
   name_ph: { ar:'مثال: معاملة رقم 1234', en:'e.g. Transaction 1234' },
   easting_label: { ar:'الإحداثي الشرقي Easting (X) - متر', en:'Easting (X) - meters' },
@@ -638,21 +860,21 @@ const TRANSLATIONS = {
   stage_opt_4: { ar:'4️⃣ المرحلة الرابعة', en:'4️⃣ Stage 4' },
   stage_opt_5: { ar:'5️⃣ المرحلة الخامسة', en:'5️⃣ Stage 5' },
   btn_add: { ar:'إضافة على الخريطة', en:'Add to map' },
-  bulk_title: { ar:'📥 إضافة عدة معاملات دفعة واحدة', en:'📥 Add multiple transactions at once' },
+  bulk_title: { ar:'إضافة عدة معاملات دفعة واحدة', en:'Add multiple transactions at once' },
   bulk_label: { ar:'ألصق الإحداثيات (كل سطر بصيغة: الاسم,E,N,المرحلة — أو E,N — أو الاسم,E,N)', en:'Paste coordinates (each line: Name,E,N,Stage — or E,N — or Name,E,N)' },
   bulk_ph: { ar:'407500,2780500\nمعاملة 55,408200,2781100,3', en:'407500,2780500\nTransaction 55,408200,2781100,3' },
   btn_bulk_add: { ar:'إضافة الكل على الخريطة', en:'Add all to map' },
-  legend_title: { ar:'🎨 دليل ألوان المراحل', en:'🎨 Stage color legend' },
-  list_title: { ar:'📋 قائمة المعاملات', en:'📋 Transaction list' },
-  tab_pending: { ar:'⏳ قيد التنفيذ', en:'⏳ Pending' },
-  tab_done: { ar:'✅ منتهية', en:'✅ Done' },
-  btn_select_mode: { ar:'🖊️ تحديد للحذف', en:'🖊️ Select to delete' },
-  btn_delete_selected: { ar:'🗑️ حذف المحدد', en:'🗑️ Delete selected' },
+  legend_title: { ar:'دليل ألوان المراحل', en:'Stage color legend' },
+  list_title: { ar:'قائمة المعاملات', en:'Transaction list' },
+  tab_pending: { ar:'قيد التنفيذ', en:'Pending' },
+  tab_done: { ar:'منتهية', en:'Done' },
+  btn_select_mode: { ar:'تحديد للحذف', en:'Select to delete' },
+  btn_delete_selected: { ar:'حذف المحدد', en:'Delete selected' },
   btn_cancel: { ar:'إلغاء', en:'Cancel' },
-  btn_mark_all_done: { ar:'✅ تحديد الكل كمنتهية', en:'✅ Mark all as done' },
-  btn_delete_all: { ar:'🗑️ حذف كل النقاط', en:'🗑️ Delete all points' },
-  btn_export_excel: { ar:'📊 تصدير إلى Excel', en:'📊 Export to Excel' },
-  empty_default: { ar:'لا توجد معاملات بعد — اضغط مطولاً على الخريطة لإضافة أول نقطة 👆', en:'No transactions yet — long-press the map to add your first point 👆' },
+  btn_mark_all_done: { ar:'تحديد الكل كمنتهية', en:'Mark all as done' },
+  btn_delete_all: { ar:'حذف كل النقاط', en:'Delete all points' },
+  btn_export_excel: { ar:'تصدير إلى Excel', en:'Export to Excel' },
+  empty_default: { ar:'اضغط مطولاً على الخريطة لإضافة أول نقطة.', en:'No transactions yet — long-press the map to add your first point ' },
   empty_tab: { ar:'لا توجد معاملات ضمن هذا التبويب', en:'No transactions in this tab' },
   empty_done: { ar:'لا توجد معاملات منتهية بعد', en:'No completed transactions yet' },
   elev_desc: { ar:'عرض للرجوع فقط — نقاط منسوب ثابتة، بدون تعديل أو إضافة.', en:'Reference only — fixed elevation points, no editing or adding.' },
@@ -662,11 +884,11 @@ const TRANSLATIONS = {
   elev_low: { ar:'الأقل', en:'Low' },
   elev_high: { ar:'الأعلى', en:'High' },
   elev_hint: { ar:'اضغط بالقرب من أي نقطة على الخريطة لعرض منسوبها — يُلتقط أقرب نقطة لإصبعك تلقائياً، وكلما قرّبت الخريطة صار الاختيار أدق.', en:'Tap near any point on the map to see its elevation — the point nearest your finger is picked automatically; zoom in for finer selection.' },
-  notes_title: { ar:'📝 ملاحظات المعاملة', en:'📝 Transaction notes' },
+  notes_title: { ar:'ملاحظات المعاملة', en:'Transaction notes' },
   notes_ph: { ar:'اكتب ملاحظاتك هنا...', en:'Write your notes here...' },
-  btn_save: { ar:'💾 حفظ', en:'💾 Save' },
-  stage_modal_title: { ar:'✏️ تعديل مرحلة المعاملة', en:'✏️ Edit transaction stage' },
-  elev_popup: { ar:'📐 المنسوب:', en:'📐 Elevation:' },
+  btn_save: { ar:'حفظ', en:'Save' },
+  stage_modal_title: { ar:'تعديل مرحلة المعاملة', en:'Edit transaction stage' },
+  elev_popup: { ar:'المنسوب:', en:'Elevation:' },
   unit_m: { ar:'م', en:'m' },
   err_name_required: { ar:'الرجاء إدخال اسم أو رقم المعاملة.', en:'Please enter a transaction name or number.' },
   err_coords_required: { ar:'الرجاء إدخال الإحداثي الشرقي والشمالي.', en:'Please enter easting and northing.' },
@@ -682,29 +904,29 @@ const TRANSLATIONS = {
   bulk_line: { ar:'السطر', en:'Line' },
   auto_name_prefix: { ar:'معاملة', en:'Transaction' },
   no_date: { ar:'بدون تاريخ', en:'No date' },
-  status_done: { ar:'✅ منتهية', en:'✅ Done' },
-  status_pending: { ar:'⏳ قيد التنفيذ', en:'⏳ Pending' },
-  btn_goto: { ar:'🧭 الذهاب للموقع', en:'🧭 Go to location' },
-  btn_finish: { ar:'✔️ إنهاء', en:'✔️ Finish' },
-  btn_undo: { ar:'↩️ تراجع', en:'↩️ Undo' },
-  btn_share: { ar:'📤 مشاركة الموقع', en:'📤 Share location' },
-  btn_notes_new: { ar:'📝 ملاحظة', en:'📝 Note' },
-  btn_notes_edit: { ar:'📝 تعديل', en:'📝 Edit' },
-  btn_edit_stage: { ar:'✏️ المرحلة', en:'✏️ Stage' },
-  group_land: { ar:'📁 ارض رقم', en:'📁 Land No.' },
+  status_done: { ar:'منتهية', en:'Done' },
+  status_pending: { ar:'قيد التنفيذ', en:'Pending' },
+  btn_goto: { ar:'الذهاب للموقع', en:'Go to location' },
+  btn_finish: { ar:'إنهاء', en:'Finish' },
+  btn_undo: { ar:'تراجع', en:'Undo' },
+  btn_share: { ar:'مشاركة الموقع', en:'Share location' },
+  btn_notes_new: { ar:'ملاحظة', en:'Note' },
+  btn_notes_edit: { ar:'تعديل', en:'Edit' },
+  btn_edit_stage: { ar:'المرحلة', en:'Stage' },
+  group_land: { ar:'ارض رقم', en:'Land No.' },
   group_stage: { ar:'مرحلة رقم', en:'stage' },
   group_points: { ar:'نقطة', en:'points' },
   confirm_mark_all: { ar:'هل تريد تحديد جميع المعاملات (%n) كمنتهية؟', en:'Mark all transactions (%n) as done?' },
-  confirm_delete_all: { ar:'⚠️ هل أنت متأكد من حذف جميع المعاملات (%n)؟ هذا الإجراء لا يمكن التراجع عنه.', en:'⚠️ Delete all transactions (%n)? This cannot be undone.' },
+  confirm_delete_all: { ar:'هل أنت متأكد من حذف جميع المعاملات (%n)؟ هذا الإجراء لا يمكن التراجع عنه.', en:'Delete all transactions (%n)? This cannot be undone.' },
   no_transactions_export: { ar:'لا توجد معاملات لتصديرها.', en:'No transactions to export.' },
   no_transactions_yet: { ar:'لا توجد معاملات مضافة بعد.', en:'No transactions added yet.' },
   no_geo_support: { ar:'المتصفح لا يدعم تحديد الموقع.', en:'This browser does not support location services.' },
   no_transactions_filter: { ar:'لا توجد معاملات ضمن التصفية الحالية.', en:'No transactions in the current filter.' },
   no_transactions_extent: { ar:'لا توجد معاملات مضافة بعد لعرضها.', en:'No transactions added yet to display.' },
-  nearest_result: { ar:'📏 أقرب معاملة:', en:'📏 Nearest transaction:' },
+  nearest_result: { ar:'أقرب معاملة:', en:'Nearest transaction:' },
   nearest_dist: { ar:'على بعد', en:'is' },
   nearest_dir: { ar:'باتجاه', en:'away, heading' },
-  btn_go_there: { ar:'🎯 اذهب إليها', en:'🎯 Go there' },
+  btn_go_there: { ar:'اذهب إليها', en:'Go there' },
   dir_n: { ar:'شمال', en:'North' },
   dir_ne: { ar:'شمال شرق', en:'Northeast' },
   dir_e: { ar:'شرق', en:'East' },
@@ -720,15 +942,15 @@ const TRANSLATIONS = {
   auth_not_ready: { ar:'نظام تسجيل الدخول غير جاهز — أعد تحميل الصفحة وتأكد من اتصال الإنترنت.', en:'Sign-in system is not ready — reload the page and check your internet connection.' },
   auth_load_failed: { ar:'تعذر تحميل نظام تسجيل الدخول (Firebase). تأكد من اتصال الإنترنت وأعد تحميل الصفحة. التفاصيل: ', en:'Failed to load the sign-in system (Firebase). Check your internet and reload. Details: ' },
   elev_load_failed: { ar:'تعذر تحميل بيانات "%area%" من الملف "%file%". تأكد من رفع هذا الملف بجانب index.html في نفس المستودع، ومن فتح الصفحة عبر رابط إنترنت (https) وليس كملف محلي مباشرة.', en:'Could not load "%area%" data from "%file%". Make sure this file is uploaded next to index.html in the same repository, and that you open the page via an https link (not directly as a local file).' },
-  layer_sat: { ar:'🛰️ قمر صناعي', en:'🛰️ Satellite' },
-  layer_street: { ar:'🗺️ خريطة عادية', en:'🗺️ Street map' },
-  layer_street_alt: { ar:'🗺️ خريطة عادية (بديل)', en:'🗺️ Street map (alt)' },
-  tab_drawing: { ar:'🗂️ الرسومات', en:'🗂️ Drawings' },
-  draw_title: { ar:'🗂️ الرسومات (DXF) — للقراءة فقط', en:'🗂️ Drawings (DXF) — read only' },
-  draw_hint: { ar:'افتح ملف DXF لتظهر خطوطه ونقاطه على الخريطة، ثم اضغط أي نقطة أو نهاية خط لتظهر إحداثياتها. الملف لا يُعدَّل ولا يُرفع لأي مكان — يُقرأ على جهازك فقط.', en:'Open a DXF file to show its lines and points on the map, then tap any point or line end to see its coordinates. The file is never modified or uploaded — it is read on your device only.' },
-  draw_dgn_note: { ar:'ملف DGN من ميكروستيشن؟ المتصفح لا يقرأ DGN مباشرة. من ميكروستيشن: File ▸ Save As ▸ اختر نوع الملف DXF، ثم افتح ملف الـDXF هنا.', en:'MicroStation DGN file? Browsers cannot read DGN directly. In MicroStation: File ▸ Save As ▸ choose DXF, then open the DXF file here.' },
-  btn_open_dxf: { ar:'📂 فتح ملف DXF', en:'📂 Open DXF file' },
-  draw_coord_title: { ar:'📍 الإحداثيات المحددة', en:'📍 Picked coordinates' },
+  layer_sat: { ar:'قمر صناعي', en:'Satellite' },
+  layer_street: { ar:'خريطة عادية', en:'Street map' },
+  layer_street_alt: { ar:'خريطة عادية (بديل)', en:'Street map (alt)' },
+  tab_drawing: { ar:'الرسومات', en:'Drawings' },
+  draw_title: { ar:'الرسومات (DXF) — للقراءة فقط', en:'Drawings (DXF) — read only' },
+  draw_hint: { ar:'افتح الرسم ثم اضغط على نقطة أو نهاية خط لعرض إحداثياتها. يبقى الملف على جهازك.', en:'Open a DXF file to show its lines and points on the map, then tap any point or line end to see its coordinates. The file is never modified or uploaded — it is read on your device only.' },
+  draw_dgn_note: { ar:'لملفات DGN، احفظ نسخة بصيغة DXF من MicroStation ثم افتحها هنا.', en:'MicroStation DGN file? Browsers cannot read DGN directly. In MicroStation: File ▸ Save As ▸ choose DXF, then open the DXF file here.' },
+  btn_open_dxf: { ar:'فتح ملف DXF', en:'Open DXF file' },
+  draw_coord_title: { ar:'الإحداثيات المحددة', en:'Picked coordinates' },
   draw_E: { ar:'شرقي E', en:'Easting E' },
   draw_N: { ar:'شمالي N', en:'Northing N' },
   draw_Z: { ar:'المنسوب Z', en:'Elevation Z' },
@@ -736,9 +958,9 @@ const TRANSLATIONS = {
   draw_tap_hint: { ar:'اضغط على الخريطة بعد فتح الرسم.', en:'Tap the map after opening a drawing.' },
   draw_snapped: { ar:'التقطت أقرب نقطة في الرسم', en:'Snapped to the nearest drawing point' },
   draw_free: { ar:'نقطة حرة (لا توجد نقطة رسم قريبة)', en:'Free point (no drawing point nearby)' },
-  btn_copy: { ar:'📋 نسخ', en:'📋 Copy' },
-  btn_copied: { ar:'✔️ تم النسخ', en:'✔️ Copied' },
-  draw_saved: { ar:'💾 الرسومات المحفوظة على هذا الجهاز', en:'💾 Drawings saved on this device' },
+  btn_copy: { ar:'نسخ', en:'Copy' },
+  btn_copied: { ar:'تم النسخ', en:'Copied' },
+  draw_saved: { ar:'الرسومات المحفوظة على هذا الجهاز', en:'Drawings saved on this device' },
   draw_none_saved: { ar:'لا توجد رسومات محفوظة بعد. أي رسم تفتحه يُحفظ هنا تلقائياً لتفتحه لاحقاً في الموقع بدون الملف.', en:'No saved drawings yet. Any drawing you open is saved here so you can reopen it on site without the file.' },
   draw_db_unavailable: { ar:'تعذر الوصول لتخزين الجهاز (قد يكون التصفح الخاص مفعّلاً).', en:'Device storage is unavailable (private browsing may be on).' },
   btn_open: { ar:'فتح', en:'Open' },
@@ -748,7 +970,7 @@ const TRANSLATIONS = {
   draw_reading: { ar:'جاري قراءة الملف...', en:'Reading file...' },
   draw_parsing: { ar:'جاري تحليل الرسم...', en:'Parsing drawing...' },
   draw_rendering: { ar:'جاري رسم العناصر', en:'Drawing items' },
-  draw_loaded: { ar:'✅ تم فتح "%name%" — %n عنصر، %l طبقة.', en:'✅ Opened "%name%" — %n items, %l layers.' },
+  draw_loaded: { ar:'تم فتح "%name%" — %n عنصر، %l طبقة.', en:'Opened "%name%" — %n items, %l layers.' },
   draw_unsupported: { ar:'عناصر غير مدعومة (لم تُرسم): %n', en:'Unsupported items (not drawn): %n' },
   draw_err_binary: { ar:'هذا الملف DXF ثنائي (Binary). احفظه من ميكروستيشن بصيغة DXF نصي (ASCII).', en:'This is a binary DXF. Save it from MicroStation as ASCII DXF.' },
   draw_err_empty: { ar:'لم أجد أي عناصر قابلة للقراءة في الملف. تأكد أنه ملف DXF صحيح وأن الرسم غير فارغ.', en:'No readable entities found. Make sure it is a valid DXF and the drawing is not empty.' },
@@ -757,24 +979,24 @@ const TRANSLATIONS = {
   draw_none_loaded: { ar:'لا يوجد رسم مفتوح.', en:'No drawing is open.' },
   draw_auto_opened: { ar:'(فُتح آخر رسم محفوظ تلقائياً)', en:'(last saved drawing reopened automatically)' },
   draw_save_failed: { ar:'تم فتح الرسم لكن تعذر حفظه على الجهاز.', en:'Drawing opened but could not be saved on the device.' },
-  draw_snap_toggle: { ar:'📌 الالتقاط لأقرب نقطة في الرسم (أوقفه لأخذ إحداثي حر)', en:'📌 Snap to nearest drawing point (turn off for a free coordinate)' },
+  draw_snap_toggle: { ar:'الالتقاط لأقرب نقطة في الرسم (أوقفه لأخذ إحداثي حر)', en:'Snap to nearest drawing point (turn off for a free coordinate)' },
   draw_snap_dist: { ar:'على بعد', en:'distance' },
-  btn_zoom_pick: { ar:'🔍 تكبير للنقطة', en:'🔍 Zoom to point' },
+  btn_zoom_pick: { ar:'تكبير للنقطة', en:'Zoom to point' },
   unit_cm: { ar:'سم', en:'cm' },
-  lp_title: { ar:'📍 إضافة نقطة هنا', en:'📍 Add a point here' },
+  lp_title: { ar:'إضافة نقطة هنا', en:'Add a point here' },
   lp_name_ph: { ar:'اسم النقطة (اختياري)', en:'Point name (optional)' },
-  btn_add_point: { ar:'➕ إضافة النقطة', en:'➕ Add point' },
-  lp_hint: { ar:'💡 أو اضغط مطولاً على الخريطة في المكان المطلوب لإضافة نقطة يدوياً.', en:'💡 Or long-press the map at the desired spot to add a point manually.' },
+  btn_add_point: { ar:'إضافة النقطة', en:'Add point' },
+  lp_hint: { ar:'أو اضغط مطولاً على الخريطة في المكان المطلوب لإضافة نقطة يدوياً.', en:'Or long-press the map at the desired spot to add a point manually.' },
   lp_out_of_range: { ar:'هذا المكان خارج نطاق UTM Zone 40N للشارقة — لا يمكن إضافة نقطة هنا.', en:'This spot is outside the Sharjah UTM Zone 40N range — cannot add a point here.' },
-  btn_delete_point: { ar:'🗑️ حذف', en:'🗑️ Delete' },
+  btn_delete_point: { ar:'حذف', en:'Delete' },
   confirm_delete_point: { ar:'حذف النقطة "%name%"؟', en:'Delete the point "%name%"?' },
-  tab_survey: { ar:'📝 ملاحظات المسح', en:'📝 Survey Notes' },
-  sn_title: { ar:'📝 ملاحظات المسح', en:'📝 Survey Notes' },
-  sn_hint: { ar:'اضغط مطولاً على أي مكان في الخريطة لتسجيل ملاحظة مسح بإحداثياته ورقم الأرض والمنسوب. تُحفظ دائماً في حسابك وتقدر ترجع لها وقت الحاجة. على الخريطة: السطر العلوي في العلامة هو المنسوب (بخط كبير) والسفلي الملاحظة (بخط صغير).', en:'Long-press anywhere on the map to record a survey note with its coordinates, land number and elevation. Notes are always saved in your account. On the map, the top line of each marker is the elevation (large) and the bottom line is the note (small).' },
+  tab_survey: { ar:'ملاحظات المسح', en:'Survey Notes' },
+  sn_title: { ar:'ملاحظات المسح', en:'Survey Notes' },
+  sn_hint: { ar:'اضغط مطولاً على الخريطة لتسجيل رقم القطعة والمنسوب وملاحظاتك في الموقع المحدد.', en:'Long-press anywhere on the map to record a survey note with its coordinates, land number and elevation. Notes are always saved in your account. On the map, the top line of each marker is the elevation (large) and the bottom line is the note (small).' },
   sn_none: { ar:'لا توجد ملاحظات مسح بعد.', en:'No survey notes yet.' },
   sn_count: { ar:'عدد الملاحظات:', en:'Notes count:' },
-  sn_dialog_new: { ar:'📝 ملاحظة مسح جديدة', en:'📝 New survey note' },
-  sn_dialog_edit: { ar:'✏️ تعديل ملاحظة المسح', en:'✏️ Edit survey note' },
+  sn_dialog_new: { ar:'ملاحظة مسح جديدة', en:'New survey note' },
+  sn_dialog_edit: { ar:'تعديل ملاحظة المسح', en:'Edit survey note' },
   sn_land: { ar:'رقم الأرض', en:'Land number' },
   sn_land_ph: { ar:'مثال: 12', en:'e.g. 12' },
   sn_elev: { ar:'المنسوب (م)', en:'Elevation (m)' },
@@ -785,32 +1007,32 @@ const TRANSLATIONS = {
   sn_err_empty: { ar:'اكتب رقم الأرض أو المنسوب أو ملاحظة على الأقل.', en:'Enter at least a land number, an elevation or a note.' },
   sn_err_elev: { ar:'المنسوب يجب أن يكون رقماً.', en:'Elevation must be a number.' },
   sn_confirm_delete: { ar:'حذف ملاحظة المسح هذه؟', en:'Delete this survey note?' },
-  btn_export_survey: { ar:'📊 تصدير ملاحظات المسح إلى Excel', en:'📊 Export survey notes to Excel' },
+  btn_export_survey: { ar:'تصدير ملاحظات المسح إلى Excel', en:'Export survey notes to Excel' },
   xls_land: { ar:'رقم الأرض', en:'Land No.' },
   xls_elev: { ar:'المنسوب', en:'Elevation' },
   sn_xls_sheet: { ar:'ملاحظات المسح', en:'Survey Notes' },
   sn_xls_file: { ar:'ملاحظات_المسح.xlsx', en:'survey_notes.xlsx' },
   btn_confirm_ok: { ar:'نعم، متأكد', en:'Yes, I am sure' },
   err_delete_cloud: { ar:'تم الحذف على جهازك لكن تعذر تنفيذه في السحابة (لا يوجد اتصال؟). سيُعاد المحاولة تلقائياً عند توفر الإنترنت ولن تعود النقاط المحذوفة.', en:'Deleted on this device, but the cloud could not be updated (offline?). It will retry automatically when the internet is back, and the deleted points will not return.' },
-  adv_add: { ar:'➕ إضافة نقطة بالإحداثيات', en:'➕ Add a point by coordinates' },
-  adv_legend: { ar:'🎨 ماذا تعني الألوان؟', en:'🎨 What do the colors mean?' },
-  adv_tools: { ar:'⚙️ أدوات إضافية', en:'⚙️ More tools' },
+  adv_add: { ar:'إضافة نقطة بالإحداثيات', en:'Add a point by coordinates' },
+  adv_legend: { ar:'دليل ألوان المراحل', en:'What do the colors mean?' },
+  adv_tools: { ar:'إدارة المعاملات والتصدير', en:'More tools' },
   btn_more: { ar:'⋯ المزيد', en:'⋯ More' },
-  btn_locate_map: { ar:'🎯 على الخريطة', en:'🎯 Show on map' },
-  fab_loc: { ar:'📍 موقعي', en:'📍 My location' },
-  fab_nearest: { ar:'📏 الأقرب', en:'📏 Nearest' },
-  fab_north: { ar:'🧭 الشمال', en:'🧭 North' },
-  fab_extent: { ar:'🔎 عرض الكل', en:'🔎 Show all' },
-  help_title: { ar:'❓ كيف أستخدم التطبيق؟', en:'❓ How do I use the app?' },
-  help_1: { ar:'👆 لإضافة نقطة: اضغط مطولاً على الخريطة، اكتب الاسم، اختر المرحلة ثم اضغط "إضافة".', en:'👆 To add a point: long-press the map, type a name, choose the stage, then tap "Add".' },
-  help_2: { ar:'🔵 اضغط على أي نقطة ملوّنة لتظهر خياراتها (الذهاب إليها، إنهاؤها...).', en:'🔵 Tap any colored point to see its options (go there, finish it...).' },
-  help_3: { ar:'✅ عند الضغط على "إنهاء" تصير النقطة بنفسجية — يعني انتهت.', en:'✅ After tapping "Finish" the point turns purple — it means it is done.' },
-  help_4: { ar:'📍 زر "موقعي" يوريك مكانك على الخريطة.', en:'📍 The "My location" button shows where you are on the map.' },
-  help_5: { ar:'📐 تبويب "المناسيب": اضغط قرب أي نقطة لتشوف منسوبها.', en:'📐 "Elevations" tab: tap near any point to see its elevation.' },
-  help_6: { ar:'📝 تبويب "ملاحظات المسح": اضغط مطولاً لتسجّل منسوباً وملاحظة في أي مكان.', en:'📝 "Survey notes" tab: long-press anywhere to record an elevation and a note.' },
+  btn_locate_map: { ar:'على الخريطة', en:'Show on map' },
+  fab_loc: { ar:'موقعي', en:'My location' },
+  fab_nearest: { ar:'الأقرب', en:'Nearest' },
+  fab_north: { ar:'الشمال', en:'North' },
+  fab_extent: { ar:'عرض الكل', en:'Show all' },
+  help_title: { ar:'كيف أستخدم التطبيق؟', en:'How do I use the app?' },
+  help_1: { ar:'لإضافة نقطة: اضغط مطولاً على الخريطة، اكتب الاسم، اختر المرحلة ثم اضغط "إضافة".', en:'To add a point: long-press the map, type a name, choose the stage, then tap "Add".' },
+  help_2: { ar:'اضغط على أي نقطة ملوّنة لتظهر خياراتها (الذهاب إليها، إنهاؤها...).', en:'Tap any colored point to see its options (go there, finish it...).' },
+  help_3: { ar:'عند الضغط على "إنهاء" تصير النقطة بنفسجية — يعني انتهت.', en:'After tapping "Finish" the point turns purple — it means it is done.' },
+  help_4: { ar:'زر "موقعي" يوريك مكانك على الخريطة.', en:'The "My location" button shows where you are on the map.' },
+  help_5: { ar:'تبويب "المناسيب": اضغط قرب أي نقطة لتشوف منسوبها.', en:'"Elevations" tab: tap near any point to see its elevation.' },
+  help_6: { ar:'تبويب "ملاحظات المسح": اضغط مطولاً لتسجّل منسوباً وملاحظة في أي مكان.', en:'"Survey notes" tab: long-press anywhere to record an elevation and a note.' },
   help_7: { ar:'⋯ زر "المزيد" في كل نقطة فيه بقية الخيارات (ملاحظة، تغيير المرحلة، حذف).', en:'⋯ The "More" button on each point has the other options (note, change stage, delete).' },
-  btn_help_close: { ar:'فهمت 👍', en:'Got it 👍' },
-  pw_title: { ar:'🔒 تبويب محمي', en:'🔒 Protected tab' },
+  btn_help_close: { ar:'فهمت', en:'Got it' },
+  pw_title: { ar:'تبويب محمي', en:'Protected tab' },
   pw_hint: { ar:'هذا التبويب يحتاج كلمة مرور. اطلبها من المسؤول.', en:'This tab needs a password. Ask the administrator.' },
   pw_ph: { ar:'كلمة المرور', en:'Password' },
   pw_remember: { ar:'تذكّر على هذا الجهاز (لا تفعّله على جهاز مشترك)', en:'Remember on this device (do not enable on a shared device)' },
@@ -891,7 +1113,7 @@ function setLang(newLang){
   }
   if(typeof renderAll === 'function' && map){ renderAll(false); }
   if(typeof updateUserLabel === 'function' && typeof auth !== 'undefined' && auth){ updateUserLabel(auth.currentUser); }
-  if(typeof refreshElevTabLabels === 'function'){ refreshElevTabLabels(); }
+  refreshElevTabLabels();labelWorkspace();
   if(typeof renderSurvey === 'function' && typeof svLayer !== 'undefined' && svLayer){ renderSurvey(); }
 }
 // ====== نهاية نظام اللغة ======
@@ -908,7 +1130,7 @@ function localKey(){ return STORAGE_KEY_BASE + '_' + (currentUid || 'guest'); }
 
 // ====== بيانات مناسيب الصجعة (ثابتة) ======
 const ELEVATION_AREAS = [
-  { key: 'sajaa', labelAr: '📐 مناسيب الصجعة', labelEn: '📐 Al Sajaa Elevations', file: 'sajaa_elevations.enc.json', encrypted: true, data: null }
+  { key: 'sajaa', labelAr: 'مناسيب الصجعة', labelEn: 'Al Sajaa Elevations', file: 'sajaa_elevations.enc.json', encrypted: true, data: null }
   // لإضافة منطقة جديدة مستقبلاً: أضف عنصراً آخر هنا بنفس الصيغة { key, labelAr, labelEn, file, encrypted: true, data: null } (الملف مشفّر بكلمة مرور)
 ];
 
@@ -1058,7 +1280,7 @@ function showAuthError(msg){
   el.style.display = msg ? 'block' : 'none';
 }
 
-// ⚠️ تحقق دفاعي: إذا فشلت تهيئة Firebase نفسها (سكربت لم يُحمَّل، أو مفتاح خاطئ تماماً)
+// تحقق دفاعي: إذا فشلت تهيئة Firebase نفسها (سكربت لم يُحمَّل، أو مفتاح خاطئ تماماً)
 // نعرض رسالة واضحة بدل ما تبدو الأزرار وكأنها "لا تعمل" بصمت.
 if(firebaseInitError || typeof firebase === 'undefined'){
   showAuthError(tr('auth_load_failed') + (firebaseInitError ? firebaseInitError.message : 'firebase undefined'));
@@ -1113,7 +1335,7 @@ window.addEventListener('orientationchange', function(){ setTimeout(fixMapSize, 
 function updateUserLabel(user){
   const el = document.getElementById('currentUserLabel');
   if(!el) return;
-  el.textContent = user ? ('👤 ' + (user.displayName || user.email)) : '';
+  el.textContent = user ? (user.displayName || user.email) : '';
   if(user) el.title = user.email;
 }
 
@@ -1297,7 +1519,7 @@ async function sync(){
  syncing=true;again=false;updateExport();
  const uid=currentUid,batch=scope(),date=el('Day').value,token=generation;
  const active=()=>generation===token&&scope()===batch;
- const message=s=>{if(active())el('State').textContent=s};
+ const message=s=>{if(active()){el('State').dataset.ok=String(s==='تمت المزامنة');el('State').textContent=s}};
  try{
   message('جارٍ المزامنة…');
   const jwt=await auth.currentUser.getIdToken();
@@ -1388,7 +1610,7 @@ function details(r,center){
  return '<div class="pdInfo" dir="rtl"><b>قطعة '+esc(r.plot)+'</b> · '+esc(r.area||'')+
  '<button type="button" class="pdToggle" aria-pressed="'+!!r.done+'">'+(r.done?'✓ منتهية · إعادة إلى قيد التنفيذ':'تحديد كمنتهية')+'</button>'+
  '<div>المالك · '+field(r.owner,r.ownerImg)+'</div><div>المقاول · '+field(r.contractor,r.contractorImg)+'</div>'+
- (r.tel?'<a dir="ltr" class="pdCall" href="tel:'+r.tel+'">☎ '+r.tel+'</a>':'<div>الهاتف غير متوفر</div>')+
+ (r.tel?'<a dir="ltr" class="pdCall" href="tel:'+r.tel+'">'+r.tel+'</a>':'<div>الهاتف غير متوفر</div>')+
  ' <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+center.lat+','+center.lng+'">الاتجاهات</a>'+
  '<details><summary>'+r.points.length+' نقاط · UTM 40N</summary><div dir="ltr" style="max-height:82px;overflow:auto">'+r.points.map(p=>p.join(' , ')).join('<br>')+'</div></details><small>'+esc(r.file)+'</small></div>';
 }
@@ -1478,7 +1700,7 @@ function draw(zoom=false){
   for(const item of group){
     const line=document.createElement('div');line.className='pdRow pdItem'+(item.done?' pdFinished':'');
     line.innerHTML='<button><span class="pdSummary"><b>قطعة '+esc(item.plot)+'</b> '+esc(item.area)+'<br><small>'+esc(item.contractor||item.file)+'</small></span>'+(item.done?'<br><span class="pdBadge">✓ منتهية</span>':'')+'</button>'+
-    (item.tel?'<a class="pdCall" dir="ltr" href="tel:'+item.tel+'">☎ '+item.tel+'</a>':'')+'<button aria-label="حذف المعاملة">×</button>';
+    (item.tel?'<a class="pdCall" dir="ltr" href="tel:'+item.tel+'">'+item.tel+'</a>':'')+'<button aria-label="حذف المعاملة">×</button>';
     line.firstChild.onclick=()=>{map.fitBounds(path,{padding:[42,42],maxZoom:20,animate:false});selected=item;marker.openPopup();document.getElementById('mapWrap').scrollIntoView({behavior:'smooth'})};
     line.lastChild.disabled=busy;
     line.lastChild.onclick=async()=>{
@@ -1489,8 +1711,14 @@ function draw(zoom=false){
     list.append(line);
   }
  }
- el('Count').textContent=groups.size+' قطعة · '+list.childElementCount+' من '+rows.length+' معاملة · المنتهية '+rows.filter(r=>r.done).length;
- if(!groups.size)list.textContent=rows.length?'لا توجد نتائج':'اختر ملفات معاملات يوم العمل لعرضها على الخريطة.';
+ const count=el('Count'),done=Array.from(groups.values()).reduce((n,group)=>n+group.filter(r=>r.done).length,0);
+ el('Clear').hidden=!rows.length;
+ count.textContent=q?(lang==='ar'?'نتائج البحث ':'Matches ')+list.childElementCount+(lang==='ar'?' من ':' of ')+rows.length:totals.size+(lang==='ar'?' قطعة · ':' plots · ')+rows.length+(lang==='ar'?' معاملة':' jobs');
+ const summary=document.createElement('em');
+ summary.textContent=(lang==='ar'?'منتهية ':'Done ')+done;
+ count.append(summary);
+ list.classList.toggle('pdEmpty',!groups.size);
+ if(!groups.size)list.textContent=rows.length?(lang==='ar'?'لا توجد نتائج':'No matches'):(lang==='ar'?'أضف ملفات اليوم لعرض القطع على الخريطة.':'Add PDFs to show plots on the map.');
  if(zoom)fit();
 }
 async function refresh(zoom=true){
@@ -1566,7 +1794,7 @@ async function ingest(files){
  finally{worker?.destroy();lock(false);if(token===generation){await refresh();sync();if(added&&currentView==="pdf")document.getElementById("mapWrap").scrollIntoView({behavior:"smooth"})}}
 }
 el('Tab').onclick=()=>switchView('pdf');
-el('Day').onchange=()=>{clearReport();el('State').textContent='';el('Search').value='';refresh().then(sync)};
+el('Day').onchange=()=>{clearReport();el('State').removeAttribute('data-ok');el('State').textContent='';el('Search').value='';refresh().then(sync)};
 el('Add').onclick=()=>el('Files').click();
 el('Files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';ingest(files)};
 el('Stop').onclick=()=>stop=true;
@@ -1681,7 +1909,7 @@ function showMapWarning(msg){
     el.style.cssText = 'background:var(--danger-ink); color:var(--danger); font-size:12px; padding:8px 12px; line-height:1.6;';
     document.getElementById('map').insertAdjacentElement('afterend', el);
   }
-  el.textContent = '⚠️ ' + msg;
+  el.textContent = '' + msg;
 }
 
 function utmToLatLng(easting, northing){
@@ -1914,8 +2142,8 @@ function renderAll(fitView){
           '<div class="info">' +
             '<div class="name"><span class="stage-badge" style="background:' + pointColor(t) + '; color:' + pointInk(t) + ';">' + (t.stage || 1) + '</span><span class="status-dot ' + (t.done ? 'dot-done' : 'dot-pending') + '"></span>' + escapeHtml(t.name) + '</div>' +
             '<div class="coords">E: ' + t.easting + '&nbsp;&nbsp;N: ' + t.northing + '</div>' +
-            '<div class="coords">📅 ' + (t.createdAt || tr('no_date')) + '</div>' +
-            (t.notes ? '<div style="font-size:12px; color:var(--text); margin-top:4px; direction:' + (lang==='ar'?'rtl':'ltr') + ';">📝 ' + escapeHtml(t.notes.length > 60 ? t.notes.slice(0, 60) + '…' : t.notes) + '</div>' : '') +
+            '<div class="coords">' + (t.createdAt || tr('no_date')) + '</div>' +
+            (t.notes ? '<div style="font-size:12px; color:var(--text); margin-top:4px; direction:' + (lang==='ar'?'rtl':'ltr') + ';">' + escapeHtml(t.notes.length > 60 ? t.notes.slice(0, 60) + '…' : t.notes) + '</div>' : '') +
           '</div>' +
         '</div>' +
         (selectMode ? '' :
@@ -2471,7 +2699,7 @@ function showNearestResult(t, distText, dir){
     el = document.createElement('div');
     el.id = 'nearestBanner';
     el.style.cssText = 'background:var(--surface); color:var(--text); border-bottom:1px solid var(--border); border-inline-start:4px solid var(--accent); padding:10px 16px; font-size:13px; line-height:1.6; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;';
-    document.getElementById('mapWrap').insertAdjacentElement('afterend', el);
+    document.getElementById('mapWrap').append(el);
   }
   el.innerHTML =
     '<span>' + tr('nearest_result') + ' <b>' + escapeHtml(t.name) + '</b> — ' + tr('nearest_dist') + ' ' + distText + ' ' + tr('nearest_dir') + ' ' + dir + '</span>' +
@@ -2690,7 +2918,9 @@ function refreshElevTabLabels(){
 }
 
 async function switchView(view){
+  if(document.getElementById('appRoot').classList.contains('wideMap'))setMapExpanded(false);
   currentView = view;
+  if(matchMedia('(max-width:900px)').matches)window.scrollTo(0,0);
   const btnT = document.getElementById('viewTabTransactions');
   const btnD = document.getElementById('viewTabDrawing');
   const viewT = document.getElementById('transactionsView');
@@ -2738,7 +2968,7 @@ async function switchView(view){
     if(viewS) viewS.style.display = 'block';
     svLayer.addTo(map);
     ELEVATION_AREAS.forEach(function(a){ ensureAreaData(a, true); }); // تحميل صامت لاقتراح المنسوب
-    svLoad(); // بدون تغيير موضع/زوم الخريطة — زر 🔎 يعرض كل الملاحظات عند الحاجة
+    svLoad(); // بدون تغيير موضع/زوم الخريطة — زر يعرض كل الملاحظات عند الحاجة
   } else if(view === 'drawing'){
     currentElevKey = null;
     if(btnD) btnD.classList.add('active');
@@ -3024,10 +3254,10 @@ async function refreshSavedList(){
   }
   metas.sort(function(a, b){ return b.savedAt - a.savedAt; });
   el.innerHTML = metas.map(function(m){
-    return '<div class="item"><div class="info"><div class="name">📐 ' + escapeHtml(m.name) + '</div>' +
+    return '<div class="item"><div class="info"><div class="name">' + escapeHtml(m.name) + '</div>' +
       '<div class="coords">' + m.ents + ' ' + tr('draw_entities') + ' · ' + m.layers + ' ' + tr('draw_layers') + ' · ' + new Date(m.savedAt).toLocaleDateString() + '</div></div>' +
       '<div class="actions"><button class="btn-small btn-done" data-draw-open="' + m.id + '">' + tr('btn_open') + '</button>' +
-      '<button class="btn-small btn-del" data-draw-del="' + m.id + '">🗑️</button></div></div>';
+      '<button class="btn-small btn-del" data-draw-del="' + m.id + '">' + (lang==='ar'?'حذف':'Delete') + '</button></div></div>';
   }).join('');
 }
 
@@ -3116,7 +3346,7 @@ async function showDrawing(parsed, name, save, fit){
       try{ localStorage.setItem(DRAW_LAST_KEY, id); }catch(e){}
       refreshSavedList();
     }catch(e){
-      setDrawStatus(msg + '  ⚠️ ' + tr('draw_save_failed'));
+      setDrawStatus(msg + '  ' + tr('draw_save_failed'));
     }
   }
   return true;
@@ -3521,7 +3751,7 @@ function renderSurvey(){
       let inner = '';
       if(hasElev) inner += '<span class="sv-elev">' + parseFloat(Number(n.elev).toFixed(3)) + '</span>';
       if(noteShort) inner += '<span class="sv-notetxt">' + escapeHtml(noteShort) + '</span>';
-      if(!inner) inner = n.land ? escapeHtml(String(n.land)) : '📝';
+      if(!inner) inner = n.land ? escapeHtml(String(n.land)) : '•';
       const m = L.marker([n.lat, n.lng], { icon: L.divIcon({ className: '', html: '<div class="sv-marker">' + inner + '</div>', iconSize: null }), keyboard: false });
       m.on('click', function(){ openSurveyDialog(svPointOf(n), n); });
       m.addTo(svLayer);
@@ -3534,17 +3764,17 @@ function renderSurvey(){
   }
   const sorted = surveyNotes.slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
   list.innerHTML = sorted.map(function(n){
-    const elevTxt = (n.elev === null || n.elev === undefined) ? '' : '<div class="coords">📐 ' + n.elev + ' ' + tr('unit_m') + '</div>';
-    const noteTxt = n.note ? '<div style="font-size:12.5px; margin-top:4px; line-height:1.6;">📝 ' + escapeHtml(n.note.length > 140 ? n.note.slice(0, 140) + '…' : n.note) + '</div>' : '';
+    const elevTxt = (n.elev === null || n.elev === undefined) ? '' : '<div class="coords">' + n.elev + ' ' + tr('unit_m') + '</div>';
+    const noteTxt = n.note ? '<div style="font-size:12.5px; margin-top:4px; line-height:1.6;">' + escapeHtml(n.note.length > 140 ? n.note.slice(0, 140) + '…' : n.note) + '</div>' : '';
     return '<div class="item"><div class="info">' +
       '<div class="name"><span class="stage-badge" style="background:#0ea5e9; width:auto; padding:0 8px;">' + (n.land ? escapeHtml(String(n.land)) : '—') + '</span>' + escapeHtml(tr('sn_land')) + '</div>' +
       '<div class="coords">E: ' + Number(n.E).toFixed(3) + '&nbsp;&nbsp;N: ' + Number(n.N).toFixed(3) + '</div>' +
       elevTxt + noteTxt +
-      '<div class="coords">📅 ' + escapeHtml(n.createdAt || '') + '</div></div>' +
+      '<div class="coords">' + escapeHtml(n.createdAt || '') + '</div></div>' +
       '<div class="actions">' +
-      '<button class="btn-small" style="background:var(--accent); color:var(--accent-ink);" data-sv-act="locate" data-sv-id="' + n.id + '">🎯</button>' +
-      '<button class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border);" data-sv-act="edit" data-sv-id="' + n.id + '">✏️</button>' +
-      '<button class="btn-small btn-del" data-sv-act="del" data-sv-id="' + n.id + '">🗑️</button>' +
+      '<button class="btn-small" style="background:var(--accent); color:var(--accent-ink);" data-sv-act="locate" data-sv-id="' + n.id + '">' + tr('btn_locate_map') + '</button>' +
+      '<button class="btn-small" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border);" data-sv-act="edit" data-sv-id="' + n.id + '">' + (lang==='ar'?'تعديل':'Edit') + '</button>' +
+      '<button class="btn-small btn-del" data-sv-act="del" data-sv-id="' + n.id + '">' + (lang==='ar'?'حذف':'Delete') + '</button>' +
       '</div></div>';
   }).join('');
 }
@@ -3659,25 +3889,58 @@ setInterval(async function(){
   }
 }, 6000);
 
-let mapExpanded = false;
-document.getElementById('btnToggleMap').addEventListener('click', function(){
-  mapExpanded = !mapExpanded;
-  const mapEl = document.getElementById('map');
-  const panelEl = document.getElementById('transactionsView');
-
-  if(mapExpanded){
-    mapEl.classList.add('expanded');
-    panelEl.classList.add('hidden');
-    this.textContent = tr('btn_collapse_map');
-  } else {
-    mapEl.classList.remove('expanded');
-    panelEl.classList.remove('hidden');
-    this.textContent = tr('btn_expand_map');
-  }
-
-  // إعادة رسم الخريطة بعد تغيير الحجم حتى لا تظهر مقطوعة
-  setTimeout(() => { if(map) map.invalidateSize(); }, 210);
+// Workspace navigation uses compact labels and consistent line icons.
+function labelWorkspace(){
+ const ar=lang==='ar';
+ const labels={pdTab:['ملفات PDF','PDF'],viewTabTransactions:['المعاملات','Jobs'],viewTabDrawing:['الرسومات','Drawings'],viewTabSurvey:['الملاحظات','Notes'],pdAdd:['إضافة PDF','Add PDF'],pdExport:['تصدير TXT','Export TXT'],pdSync:['مزامنة','Sync'],pdClear:['حذف اليوم','Clear day'],pdFit:['عرض النتائج','Show results']};
+ if(ELEVATION_AREAS.length===1)labels['viewTab_'+ELEVATION_AREAS[0].key]=['المناسيب','Levels'];
+ for(const [id,pair] of Object.entries(labels)){
+  const b=document.getElementById(id);
+  if(b)b.textContent=pair[ar?0:1];
+ }
+ document.getElementById('pdFit').title=labels.pdFit[ar?0:1];
+ document.getElementById('pdExport').title=ar?'تصدير كل إحداثيات يوم العمل':'Export all points for this date';
+ document.querySelector('#pdfView .pdRow strong').textContent=ar?'معاملات اليوم':'Daily jobs';
+ document.getElementById('pdSearch').placeholder=ar?'القطعة، المالك، المقاول أو الهاتف':'Plot, owner, contractor or phone';
+ document.getElementById('pdfView').dir=ar?'rtl':'ltr';
+ document.getElementById('gridBar').title=ar?'إحداثيات مركز الخريطة بالمتر':'Map centre coordinates in metres';
+ document.querySelector('.syncHint').textContent=ar?'تتزامن بيانات القطع مع حسابك حسب يوم العمل. تبقى ملفات PDF الأصلية على جهازك.':'Plot data syncs by work date. Original PDFs stay on your device.';
+ const toggle=document.getElementById('btnToggleMap');
+ toggle.title=toggle.textContent;
+ for(const btn of document.querySelectorAll('.map-fab,#btnHelp,#btnLogout'))btn.setAttribute('aria-label',btn.title);
+}
+function showGridCentre(){
+ const c=map.getCenter();
+ if(!Number.isFinite(c?.lat)||!Number.isFinite(c?.lng))return;
+ const [e,n]=proj4('EPSG:4326','EPSG:32640',[c.lng,c.lat]);
+ document.getElementById('gridCoords').textContent='E '+e.toFixed(2)+'   N '+n.toFixed(2);
+}
+function setMapExpanded(expanded){
+ const toggle=document.getElementById('btnToggleMap');
+ document.getElementById('appRoot').classList.toggle('wideMap',expanded);
+ document.getElementById('map').classList.toggle('expanded',expanded);
+ toggle.textContent=toggle.title=tr(expanded?'btn_collapse_map':'btn_expand_map');
+ toggle.setAttribute('aria-label',toggle.title);
+ toggle.setAttribute('aria-expanded',String(expanded));
+ requestAnimationFrame(fixMapSize);
+}
+document.getElementById('btnToggleMap').addEventListener('click',()=>{
+ setMapExpanded(!document.getElementById('appRoot').classList.contains('wideMap'));
+ document.getElementById('mapWrap').scrollIntoView({block:'start'});
 });
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.getElementById('appRoot').classList.contains('wideMap'))setMapExpanded(false);
+});
+const workspaceTabs=document.getElementById('viewTabs');
+function reflectTabState(){
+ for(const btn of workspaceTabs.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.classList.contains('active')));
+}
+reflectTabState();
+new MutationObserver(reflectTabState).observe(workspaceTabs,{subtree:true,attributes:true,attributeFilter:['class']});
+map.on('moveend',showGridCentre);
+showGridCentre();
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>requestAnimationFrame(fixMapSize)).observe(document.getElementById('map'));
+
 </script>
 
 </body>
