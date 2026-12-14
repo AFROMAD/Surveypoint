@@ -567,7 +567,10 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #pinChoices button{display:block;width:100%;background:transparent;text-align:start;color:var(--text);padding:11px 14px;border-bottom:1px solid var(--border);border-radius:0;overflow-wrap:anywhere}
 #pinChoices button:first-child{position:sticky;top:0;background:var(--navy);color:white;text-align:end}
 #pinChoices button:hover{background:#e6f3ff;color:#034876}
-#pdList{margin-top:8px}
+#pdList{margin-top:8px;max-height:clamp(160px,36vh,400px);overflow-y:auto}
+#pdfView #pdDeleteDay{display:block;width:auto;margin:10px 0 16px auto;padding:6px 12px;background:#fff6f5;color:#ac2924;border:1px solid #efc5c2;border-radius:8px;font-size:13px}
+#pdfView #pdDeleteDay:enabled:hover{background:#ffe5e2}
+#pdfView #pdDeleteDay:disabled{opacity:.48;cursor:default}
 #pdfView #pdList .pdItem{border:0;border-bottom:1px solid #e2e9ef;border-radius:0;padding:0;margin:0;display:block;background:transparent}
 #pdfView #pdList .pdItem .jobRow{
  display:grid;grid-template-columns:10px minmax(0,1fr) auto 12px;align-items:center;
@@ -695,6 +698,19 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 <div class="panel" id="transactionsView"><section id="pdfView" dir="rtl">
  <div class="card">
   <div class="pdRow"><strong>معاملات اليوم</strong><input type="date" id="pdDay" aria-label="تاريخ العمل"></div>
+ <div class="pdRow"><button id="pdExport" disabled>تصدير TXT</button><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small><button id="pdStop" hidden>إيقاف</button></div>
+  <progress hidden id="pdProgress"></progress><div role="status" id="pdStatus"></div>
+  <details id="pdErrors" hidden><summary>ملفات تحتاج مراجعة</summary><div></div></details>
+  <small id="pdExportInfo" role="status" style="display:block;overflow-wrap:anywhere"></small>
+  <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في معاملات اليوم"><button id="pdFit">عرض النتائج</button></div>
+  <label class="pdHistory"><input type="checkbox" id="includePast">إظهار نقاط الإدخال من تواريخ أخرى على الخريطة</label>
+     <div class="tabs" id="statusTabs">
+      <button class="tab-btn active" id="tabAll">الكل</button><button class="tab-btn" id="tabPending" data-tab="pending">قيد التنفيذ (0)</button>
+      <button class="tab-btn" id="tabDone" data-tab="done">منتهية (0)</button>
+    </div>
+<b id="pdCount" hidden></b>
+  <div id="pdList"></div><div id="empty" style="display:none;"></div>
+  <button type="button" id="pdDeleteDay" disabled>حذف كل المعاملات</button>
   <input hidden type="file" id="pdFiles" multiple accept=".pdf,application/pdf" style="display:none">
 
  <div class="pdRow pdButtons">
@@ -745,18 +761,7 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
   </details>
 
 
- <div class="pdRow"><button id="pdExport" disabled>تصدير TXT</button><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small><button id="pdStop" hidden>إيقاف</button></div>
-  <progress hidden id="pdProgress"></progress><div role="status" id="pdStatus"></div>
-  <details id="pdErrors" hidden><summary>ملفات تحتاج مراجعة</summary><div></div></details>
-  <small id="pdExportInfo" role="status" style="display:block;overflow-wrap:anywhere"></small>
-  <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في معاملات اليوم"><button id="pdFit">عرض النتائج</button></div>
-  <label class="pdHistory"><input type="checkbox" id="includePast">إظهار نقاط الإدخال من تواريخ أخرى على الخريطة</label>
-     <div class="tabs" id="statusTabs">
-      <button class="tab-btn active" id="tabAll">الكل</button><button class="tab-btn" id="tabPending" data-tab="pending">قيد التنفيذ (0)</button>
-      <button class="tab-btn" id="tabDone" data-tab="done">منتهية (0)</button>
-    </div>
-<b id="pdCount" hidden></b>
-  <div id="pdList"></div><div id="empty" style="display:none;"></div><small class="syncHint">تتزامن بيانات القطع مع حسابك حسب يوم العمل. تبقى ملفات PDF الأصلية على جهازك.</small>
+  <small class="syncHint">تتزامن بيانات القطع مع حسابك حسب يوم العمل. تبقى ملفات PDF الأصلية على جهازك.</small>
  </div>
 </section>
   <details class="card adv" id="advTools">
@@ -1393,6 +1398,7 @@ async function cloudLoad(){
     const res = await fetch(FIREBASE_URL + '/' + userPath() + '.json?auth=' + token);
     if(!res.ok) return null;
     const data = await res.json();
+    if(data?.empty===true)return [];
     return Array.isArray(data) ? data : null;
   }catch(e){
     return null; // لا إنترنت أو تعذر الوصول — سيُستخدم التخزين المحلي مؤقتاً
@@ -1429,7 +1435,8 @@ async function cloudSave(data){
     const res = await fetch(FIREBASE_URL + '/' + userPath() + '.json?auth=' + token, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      // Firebase removes empty arrays. Preserve an explicit clear for other devices.
+      body: JSON.stringify(data.length ? data : {empty:true})
     });
     return res.ok;
   }catch(e){
@@ -2152,6 +2159,7 @@ function gpsText(records){
 }
 function updateExport(){
  el('Export').disabled=busy||syncing||!el('Day').value||(!rows.length&&!transactions.some(isTodayJob));
+ el('DeleteDay').disabled=el('Export').disabled;
 }
 el('Export').onclick=()=>{
  if(busy||syncing||rows.some(r=>r.batch!==scope()))return;
@@ -2326,6 +2334,30 @@ el('Files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='
 el('Stop').onclick=()=>stop=true;
 el('Fit').onclick=fit;
 let timer;el('Search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>draw(true),240)};
+el('DeleteDay').onclick=async()=>{
+ if(!currentUid||el('DeleteDay').disabled)return;
+ const batch=scope(),token=generation,date=el('Day').value;
+ const pdfs=rows.filter(r=>r.batch===batch),points=transactions.filter(isTodayJob);
+ const ids=new Set(points.map(t=>t.id)),count=pdfs.length+new Set(points.map(groupKeyOf)).size;
+ const extra=points.some(t=>!t.createdAt)?' يشمل ذلك النقاط غير المؤرخة.':'';
+ if(!count||!await askConfirm('حذف كل معاملات يوم '+date+' (العدد '+count+') من حسابك وكل الأجهزة المتزامنة؟ يشمل الحذف المعاملات المنتهية والمخفية بالفلاتر.'+extra+' لا يمكن التراجع عن الحذف.'))return;
+ if(token!==generation||batch!==scope()||busy||syncing)return;
+ busy=true;el('Day').disabled=true;updateExport();
+ try{
+  if(pdfs.length)await records('readwrite',s=>{for(const r of pdfs)s.put(deleted(r))});
+  if(token!==generation||batch!==scope())return;
+  transactions=transactions.filter(t=>!ids.has(t.id));
+  selectMode=false;selectedIds.clear();resetJobFilter();clearReport();
+  if(ids.size)saveTransactions(true).then(ok=>{if(ok===false&&token===generation)showMapWarning(tr('err_delete_cloud'))});
+  renderAll(false);
+  await refresh();
+  if(pdfs.length)await pruneOriginals(batch);
+ }catch{status('تعذّر إكمال الحذف. راجع معاملات اليوم.')}
+ finally{
+  busy=false;el('Day').disabled=false;updateExport();
+  if(token===generation&&(pdfs.length||again))sync();
+ }
+};
 el('Clear').onclick=async()=>{
  const initial=scope();
  if(!rows.length||busy||!await askConfirm('حذف كل معاملات PDF ليوم '+el('Day').value+' من حسابك وكل الأجهزة المتزامنة؟'))return;
@@ -2592,8 +2624,9 @@ async function loadTransactions(){
   }
   renderAll();
 
+  const beforeLoad=lastLocalWriteAt,uid=currentUid;
   const cloudData = await cloudLoad();
-  if(cloudData){
+  if(cloudData && uid===currentUid && beforeLoad===lastLocalWriteAt && !savePending){
     transactions = cloudData;
     try{ localStorage.setItem(localKey(), JSON.stringify(transactions)); }catch(e){}
     renderAll();
@@ -4149,7 +4182,7 @@ setInterval(async function(){
 // Workspace navigation uses compact labels and consistent line icons.
 function labelWorkspace(){
  const ar=lang==='ar';
- const labels={viewTabTransactions:['المعاملات','Jobs'],viewTabDrawing:['الرسومات','Drawings'],viewTabSurvey:['الملاحظات','Notes'],pdAdd:['إضافة PDF','Add PDF'],pdExport:['تصدير TXT','Export TXT'],pdSync:['مزامنة','Sync'],pdClear:['حذف PDF اليوم','Clear day PDFs'],pdFit:['عرض النتائج','Show results']};
+ const labels={viewTabTransactions:['المعاملات','Jobs'],viewTabDrawing:['الرسومات','Drawings'],viewTabSurvey:['الملاحظات','Notes'],pdAdd:['إضافة PDF','Add PDF'],pdExport:['تصدير TXT','Export TXT'],pdSync:['مزامنة','Sync'],pdDeleteDay:['حذف كل المعاملات','Delete all jobs'],pdClear:['حذف PDF اليوم','Clear day PDFs'],pdFit:['عرض النتائج','Show results']};
  if(ELEVATION_AREAS.length===1)labels['viewTab_'+ELEVATION_AREAS[0].key]=['المناسيب','Levels'];
  for(const [id,pair] of Object.entries(labels)){
   const b=document.getElementById(id);
