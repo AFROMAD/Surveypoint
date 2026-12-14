@@ -240,6 +240,14 @@
 .pdCall{display:inline-block;color:white!important;background:#00765f;border-radius:9px;font:bold 13px Arial;padding:12px 9px;text-decoration:none}
 .pdInfo{line-height:1.65;font-size:14px;text-align:right;overflow-wrap:anywhere}
 .pdInfo .pdCall{margin:6px 0 6px 8px}
+
+.pdPin.pdFinished span{background:#7024b5}
+.pdPin.pdMixed span{background:linear-gradient(90deg,#7024b5 26%,#063e3d 26%)}
+.pdItem.pdFinished{background:rgba(153,85,230,.12);border-inline-start:4px solid #a855f7;padding-inline:6px;border-radius:9px}
+.pdItem.pdFinished .pdSummary{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#b26afa}
+.pdBadge{display:inline-block;margin-top:4px;font-size:12px;padding:2px 8px;border-radius:20px;background:#7024b5;color:white}
+.pdInfo .pdToggle{display:block;background:#7024b5;color:white;width:100%;margin:7px 0;border:0;border-radius:9px;padding:10px;min-height:42px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.pdInfo .pdToggle[aria-pressed="true"]{background:#ede9fe;color:#552088}
 .pdPin{display:grid;place-items:center}
 .pdPin span{background:#063e3d;color:#fff;border:2px solid white;border-radius:9px;padding:3px 8px;box-shadow:0 2px 6px #0006;font:bold 14px Arial;white-space:nowrap}
 </style>
@@ -1280,6 +1288,8 @@ async function scan(page,token){
 // remain queued until the server confirms the PATCH.
 let syncing=false,again=false;
 function remoteId(r){return r.key.slice(r.batch.length+1).replace(':','_')}
+// Shallow reads include completion flags, so polling need not download every PDF record.
+const doneKey=id=>'done_'+id;
 function deleted(r){return {key:r.key,batch:r.batch,dirty:crypto.randomUUID(),removed:true}}
 async function sync(){
  if(!currentUid||!auth?.currentUser||!el('Day').value)return;
@@ -1303,15 +1313,17 @@ async function sync(){
   for(let i=0;i<pending.length;i+=60){
    const chunk=pending.slice(i,i+60),patch={};
    for(const r of chunk){
-    const {key,batch,dirty,...data}=r;
-    patch[remoteId(r)]=r.removed?null:data;
+    const {key,batch,dirty,done,statusOnly,...data}=r;
+    const id=remoteId(r);
+    if(!statusOnly)patch[id]=r.removed?null:data;
+    patch[doneKey(id)]=!r.removed&&done?true:null;
    }
    await request('&print=silent',patch);
    await records('readwrite',s=>{
     for(const r of chunk){
      const q=s.get(r.key);
      q.onsuccess=()=>{if(q.result?.dirty===r.dirty){
-      if(r.removed)s.delete(r.key);else s.put({...r,dirty:false});
+      if(r.removed)s.delete(r.key);else s.put({...r,dirty:false,statusOnly:false});
      }};
     }
    });
@@ -1319,19 +1331,24 @@ async function sync(){
   const index=await request('&shallow=true')||{};
   const available=local.filter(r=>!r.removed);
   const known=new Set(available.map(remoteId));
-  const changes=Object.keys(index).some(k=>!known.has(k));
+  const changes=Object.keys(index).some(k=>!k.startsWith('done_')&&!known.has(k));
+  const updated=available.filter(r=>index[remoteId(r)]&&!!r.done!==!!index[doneKey(remoteId(r))]);
   const missing=available.filter(r=>!index[remoteId(r)]);
-  if(changes||missing.length){
+  if(changes||missing.length||updated.length){
    const data=changes?await request('')||{}:null;
    if(!active())return;
    await records('readwrite',s=>{
+    if(!data)for(const r of updated){
+     const q=s.get(r.key);
+     q.onsuccess=()=>{if(q.result&&!q.result.dirty)s.put({...q.result,done:!!index[doneKey(remoteId(r))]})};
+    }
     for(const r of missing){
      const q=s.get(r.key);
      q.onsuccess=()=>{if(q.result&&!q.result.dirty&&!data?.[remoteId(r)])s.delete(r.key)};
     }
     for(const [id,v] of Object.entries(data||{})){
      if(!/^[a-f0-9]{64}_\d+$/.test(id)||!Array.isArray(v?.points)||!v.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))continue;
-     const r={key:batch+':'+id.replace('_',':'),batch,points:v.points,plot:String(v.plot),owner:String(v.owner||''),contractor:String(v.contractor||''),tel:phone(String(v.tel||'')),area:String(v.area||''),file:String(v.file||'')};
+     const r={done:!!data[doneKey(id)],key:batch+':'+id.replace('_',':'),batch,points:v.points,plot:String(v.plot),owner:String(v.owner||''),contractor:String(v.contractor||''),tel:phone(String(v.tel||'')),area:String(v.area||''),file:String(v.file||'')};
      if(valid(r))continue;
      for(const f of ['ownerImg','contractorImg'])if(/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(v[f]))r[f]=v[f];
      const q=s.get(r.key);
@@ -1349,9 +1366,27 @@ el('Sync').onclick=sync;
 setInterval(()=>{if(currentView==='pdf'&&!document.hidden&&!busy&&!syncing)sync()},30000);
 window.addEventListener('online',()=>{if(currentView==='pdf')sync()});
 
+async function togglePDF(item,button){
+ if(item.batch!==scope()||button.disabled)return;
+ button.disabled=true;
+ try{
+  const batch=item.batch;
+  await records('readwrite',s=>{
+   const q=s.get(item.key);
+   q.onsuccess=()=>{
+    const r=q.result;
+    if(!r||r.removed||r.batch!==batch)return;
+    // Keep a full upload queued when this record was created offline.
+    s.put({...r,done:!item.done,statusOnly:!r.dirty||!!r.statusOnly,dirty:crypto.randomUUID()});
+   };
+  });
+  if(scope()===batch){await refresh(false);sync()}
+ }catch{button.disabled=false;status('تعذّر حفظ حالة المعاملة. حاول مرة أخرى.')}
+}
 function details(r,center){
  const field=(name,img)=>img?'<img style="display:block;width:100%" src="'+img+'" alt="الاسم من الشهادة">':esc(name||'غير مذكور');
  return '<div class="pdInfo" dir="rtl"><b>قطعة '+esc(r.plot)+'</b> · '+esc(r.area||'')+
+ '<button type="button" class="pdToggle" aria-pressed="'+!!r.done+'">'+(r.done?'✓ منتهية · إعادة إلى قيد التنفيذ':'تحديد كمنتهية')+'</button>'+
  '<div>المالك · '+field(r.owner,r.ownerImg)+'</div><div>المقاول · '+field(r.contractor,r.contractorImg)+'</div>'+
  (r.tel?'<a dir="ltr" class="pdCall" href="tel:'+r.tel+'">☎ '+r.tel+'</a>':'<div>الهاتف غير متوفر</div>')+
  ' <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+center.lat+','+center.lng+'">الاتجاهات</a>'+
@@ -1405,28 +1440,46 @@ function draw(zoom=false){
  layer.clearLayers();map.closePopup();shown=[];
  const q=normal(el('Search').value).toLowerCase(),list=el('List');
  list.replaceChildren();
+ const totals=new Map();
+ const parcelKey=r=>JSON.stringify([r.plot,r.points]);
+ for(const r of rows){
+  const k=parcelKey(r),t=totals.get(k)||{count:0,done:0};
+  t.count++;if(r.done)t.done++;totals.set(k,t);
+ }
  const groups=new Map();
  const exact=q&&rows.some(r=>r.plot.toLowerCase()===q);
  for(const r of rows.slice().sort((a,b)=>a.plot.localeCompare(b.plot,'en',{numeric:true}))){
   if(exact&&r.plot.toLowerCase()!==q)continue;
   if(![r.plot,r.contractor,r.owner,r.tel,r.area,r.file].join(' ').toLowerCase().includes(q))continue;
-  const k=JSON.stringify([r.plot,r.points]);
+  const k=parcelKey(r);
   if(!groups.has(k))groups.set(k,[]);
   groups.get(k).push(r);
  }
  for(const group of groups.values()){
   const r=group[0],path=r.points.map(([x,y])=>utmToLatLng(x,y));
-  const polygon=L.polygon(path,{color:'#03695f',weight:3,fillColor:'#2dd4bf',fillOpacity:.36}).addTo(layer);
+  const stats=totals.get(parcelKey(r)),finished=stats.done===stats.count;
+  const polygon=L.polygon(path,{color:finished?'#7626c5':'#03695f',weight:3,fillColor:finished?'#ab57fc':'#2dd4bf',fillOpacity:finished ? .52 : .36}).addTo(layer);
   const center=polygon.getCenter();
-  const marker=L.marker(center,{title:r.plot,icon:L.divIcon({className:'pdPin',iconSize:[64,30],html:'<span>'+esc(r.plot)+'</span>'})}).addTo(layer);
-  const popup=()=>'<div style="max-height:235px;overflow:auto">'+group.map(x=>details(x,center)).join('<hr>')+'</div>';
+  const marker=L.marker(center,{title:r.plot,icon:L.divIcon({className:'pdPin'+(finished?' pdFinished':stats.done?' pdMixed':''),iconSize:[64,30],html:'<span>'+ (finished?'✓ ':stats.done?stats.done+'/'+stats.count+' · ':'')+esc(r.plot)+'</span>'})}).addTo(layer);
+  let selected=null;
+  const popup=()=>{
+   const box=document.createElement('div');
+   box.style.cssText='max-height:235px;overflow:auto';
+   const order=selected?[selected,...group.filter(x=>x!==selected)]:group;
+   selected=null;
+   box.innerHTML=order.map(x=>details(x,center)).join('<hr>');
+   box.querySelectorAll('.pdToggle').forEach((btn,i)=>btn.onclick=ev=>{
+    ev.stopPropagation();togglePDF(order[i],btn);
+   });
+   return box;
+  };
   marker.bindPopup(popup,{maxWidth:290,minWidth:220});polygon.bindPopup(popup,{maxWidth:290,minWidth:220});
   shown.push({path,marker});
   for(const item of group){
-    const line=document.createElement('div');line.className='pdRow pdItem';
-    line.innerHTML='<button><b>قطعة '+esc(item.plot)+'</b> '+esc(item.area)+'<br><small>'+esc(item.contractor||item.file)+'</small></button>'+
+    const line=document.createElement('div');line.className='pdRow pdItem'+(item.done?' pdFinished':'');
+    line.innerHTML='<button><span class="pdSummary"><b>قطعة '+esc(item.plot)+'</b> '+esc(item.area)+'<br><small>'+esc(item.contractor||item.file)+'</small></span>'+(item.done?'<br><span class="pdBadge">✓ منتهية</span>':'')+'</button>'+
     (item.tel?'<a class="pdCall" dir="ltr" href="tel:'+item.tel+'">☎ '+item.tel+'</a>':'')+'<button aria-label="حذف المعاملة">×</button>';
-    line.firstChild.onclick=()=>{map.fitBounds(path,{padding:[42,42],maxZoom:20,animate:false});marker.openPopup();document.getElementById('mapWrap').scrollIntoView({behavior:'smooth'})};
+    line.firstChild.onclick=()=>{map.fitBounds(path,{padding:[42,42],maxZoom:20,animate:false});selected=item;marker.openPopup();document.getElementById('mapWrap').scrollIntoView({behavior:'smooth'})};
     line.lastChild.disabled=busy;
     line.lastChild.onclick=async()=>{
       if(!busy&&await askConfirm('حذف معاملة القطعة '+item.plot+'؟')){
@@ -1436,7 +1489,7 @@ function draw(zoom=false){
     list.append(line);
   }
  }
- el('Count').textContent=groups.size+' قطعة · '+list.childElementCount+' من '+rows.length+' معاملة';
+ el('Count').textContent=groups.size+' قطعة · '+list.childElementCount+' من '+rows.length+' معاملة · المنتهية '+rows.filter(r=>r.done).length;
  if(!groups.size)list.textContent=rows.length?'لا توجد نتائج':'اختر ملفات معاملات يوم العمل لعرضها على الخريطة.';
  if(zoom)fit();
 }
