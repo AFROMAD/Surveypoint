@@ -3045,6 +3045,16 @@ document.getElementById('btnMyLocation').addEventListener('click', function(){
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
 });
 
+document.getElementById('btnResetNorth').addEventListener('click', function(e){
+  e.preventDefault();
+  e.stopPropagation();
+  if(map && typeof map.setBearing === 'function'){
+    map.setBearing(0);
+    this.style.display='none';
+    mapLabels.schedule();
+  }
+});
+
 document.getElementById('btnZoomExtent').addEventListener('click', function(){
 
   if(currentView === 'survey'){ svFitAll(); return; }
