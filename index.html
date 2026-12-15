@@ -658,6 +658,12 @@ input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdChec
 @media(max-width:900px){#viewTabs{padding:4px 5px;gap:2px}#viewTabs .tab-btn{padding-inline:3px}.panel{padding:12px}.card{padding:15px}header h1{font-size:19px}}
 @media(max-width:365px){.card{padding:11px}header h1{font-size:17px}}
 
+/* V63: larger transaction labels and boundary-only extent overview */
+#map .pdPin>span{font-size:16px;padding:5px 9px;min-width:48px}
+#map.mapFar .pdPin>span{font-size:15px;padding:4px 7px}
+#map .vertexTag{font-size:calc(13px * var(--pin-scale))}
+#map.jobExtentOverview .pdPin.hasJobBoundary{visibility:hidden!important;pointer-events:none!important}
+#map.jobExtentOverview .pdPin.hasJobBoundary>*{pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -2131,6 +2137,7 @@ async function removePDF(item){
  await records('readwrite',s=>s.put(deleted(item)));await pruneOriginals(item.batch);await refresh(false);sync();
 }
 function focusPlot(group,item,center,path,reveal=false){
+ document.getElementById('map').classList.remove('jobExtentOverview');
  closePlot();map.closePopup();mapLabels.dismiss();
  mini.classList.toggle('revealDetails',reveal);
  const ar=lang==='ar',r=item,i=group.indexOf(item);
@@ -2174,14 +2181,14 @@ function focusPlot(group,item,center,path,reveal=false){
  }
  mini.hidden=false;mini.scrollTop=0;
  corners=L.layerGroup().addTo(map);
- if(path.length>1)mapLabels.setVertices(path.map((p,j)=>L.circleMarker(p,{radius:4,weight:2,color:'#fff',fillColor:r.done?'#7024b5':r.members?'#0863bc':'#006764',fillOpacity:1,interactive:false}).bindTooltip(String(r.labels?.[j]??j+1),{permanent:true,direction:'top',offset:[0,-4],className:'vertexTag'}).addTo(corners)));
+ if(path.length>1)mapLabels.setVertices(path.map((p,j)=>L.circleMarker(p,{radius:6,weight:2,color:'#fff',fillColor:r.done?'#7024b5':r.members?'#0863bc':'#006764',fillOpacity:1,interactive:false}).bindTooltip(String(r.labels?.[j]??j+1),{permanent:true,direction:'top',offset:[0,-4],className:'vertexTag'}).addTo(corners)));
  const wrap=document.getElementById('mapWrap');
  wrap.scrollIntoView({behavior:'smooth',block:'start'});
  map.fitBounds(path,{paddingTopLeft:[38,31],paddingBottomRight:[62,mini.offsetHeight+22],maxZoom:path.length===1?19:22,animate:false});
 }
 function fit(){
  const all=shown.flatMap(x=>x.path);
- if(currentView==='transactions'&&all.length)map.fitBounds(all,{padding:[36,36],maxZoom:18});
+ if(currentView==='transactions'&&all.length)map.fitBounds(all,{padding:[36,36],maxZoom:18,animate:false});
 }
 function counts(){
  const filtered=shown.flatMap(x=>x.group);
@@ -2258,6 +2265,8 @@ function draw(zoom=false,fromManual=false){
   mapLabels.register('transactions',marker,center,r.plot,open);
   if(shape)shape.on('click',open);
   shown.push({path,marker,group});
+  if(shape)marker.on('add',()=>marker.getElement()?.classList.add('hasJobBoundary'));
+  if(shape)marker.getElement()?.classList.add('hasJobBoundary');
   for(const item of group){
     if(activeTab!=='all'&&!!item.done!==(activeTab==='done'))continue;
     const line=document.createElement('div');
@@ -3047,7 +3056,19 @@ document.getElementById('btnZoomExtent').addEventListener('click', function(){
     if(elevLayer.getLayers().length > 0){ map.fitBounds(elevLayer.getBounds(), { padding: [30, 30] }); }
     return;
   }
+  dailyPDF.closePlot();
   dailyPDF.fit();
+  const root=document.getElementById('map');
+  root.classList.add('jobExtentOverview');
+  const extentZoom=map.getZoom();
+  map.off('zoomend',clearJobExtentOverview);
+  function clearJobExtentOverview(){
+    if(map.getZoom()>extentZoom||currentView!=='transactions'){
+      root.classList.remove('jobExtentOverview');
+      map.off('zoomend',clearJobExtentOverview);
+    }
+  }
+  map.on('zoomend',clearJobExtentOverview);
 });
 
 function elevGradientColor(t){
