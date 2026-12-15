@@ -617,6 +617,47 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #map .pdPin>span{top:calc(50% + var(--dy,0px))}
 #map .pdPin::before{content:"";position:absolute;left:50%;top:calc(50% + var(--start,0px));width:1px;height:var(--leader,0px);background:#07394d;box-shadow:0 0 1px #fff;pointer-events:none}
 #map.mapFar .pdPin>span{min-width:0;padding:3px 5px;border-radius:4px;box-shadow:0 1px 3px #0005}
+
+/* V62 Apple-inspired Minimal: presentation only */
+:root{--ui-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;--bg:#f2f2f7;--surface:#fff;--surface-2:#f2f2f7;--text:#1c1c1e;--muted:#636366;--border:#dedee3;--accent:#0066cc;--accent-ink:#fff;--positive:#18764b;--positive-ink:#fff;--danger:#c52b30;--navy:#1c1c1e;--ice:#eaf3ff}
+html[lang="ar"],[dir="rtl"]{--ui-font:-apple-system,BlinkMacSystemFont,"SF Arabic","Noto Sans Arabic","Segoe UI",Arial,sans-serif}
+body,button,input,select,textarea,.leaflet-container,header h1,.authBrand{font-family:var(--ui-font);letter-spacing:normal}
+body{background:var(--bg);line-height:1.6}
+header{background:#fff;color:var(--text);border-bottom:1px solid var(--border);box-shadow:none}
+header h1{font-size:21px;font-weight:700;letter-spacing:-.45px}
+header p,#currentUserLabel{color:var(--muted)!important}
+header button{color:var(--accent)!important;background:#f2f2f7!important;border:0!important;border-radius:11px!important}
+header .brand-icon{color:var(--accent);background:#eaf3ff;border-radius:12px}
+#viewTabs{background:#fff;box-shadow:none;gap:5px;padding:5px 12px;border-bottom:1px solid var(--border)}
+#viewTabs .tab-btn{border-radius:10px;color:var(--muted);font-weight:600;box-shadow:none}
+#viewTabs .tab-btn.active{background:var(--ice);color:var(--accent);box-shadow:none}
+.panel{padding:16px;background:var(--bg)}
+.card,.modal-box,#pdCheck{border:1px solid #e5e5ea;border-radius:18px;box-shadow:0 2px 8px #00000005;padding:18px}
+.card h3,.pdRow strong,.modal-box h3{font-weight:700;color:var(--text)!important}
+.card h3,.pdRow:first-child{border-color:#e5e5ea}
+button,.btn-small,.btn-primary,.item .actions .btn-small,#pdfView button,#pdCheck button,.pdCall,.pdInfo .pdToggle{border-radius:11px;font-weight:600}
+input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdCheck textarea{border-radius:11px!important;border:1px solid #d1d1d6!important;background:#fafafa!important;color:var(--text)}
+.tabs,#statusTabs{background:#e9e9ee;border-radius:11px;padding:3px}
+#statusTabs .tab-btn,#pdfView #statusTabs .tab-btn{border-radius:8px}
+#pdfView #statusTabs .tab-btn.active,#statusTabs .tab-btn.active{background:#fff;box-shadow:0 1px 4px #0002;color:var(--accent)}
+#pdfView #statusTabs #tabDone.active{box-shadow:0 1px 4px #0002}
+.item,.pick-grid{border-radius:13px;background:#fafafa}
+#pdfView #pdList .pdItem{border-bottom:1px solid #e5e5ea}
+#pdfView #pdList .pdItem .jobRow{min-height:52px;border-radius:10px;font-weight:600}
+#pdfView #pdList .pdItem .jobRow:is(:hover,:focus-visible,[aria-expanded=true]){background:#f2f2f7}
+#pdfView #pdList .jobRow .jobState{color:var(--muted)}
+#mapWrap .map-fab{border-radius:13px!important;background:#fff;color:#1c1c1e;border:1px solid #00000012!important;box-shadow:0 2px 10px #0002}
+#mapWrap .leaflet-bar,#mapWrap .leaflet-control-layers{border-radius:12px;box-shadow:0 2px 10px #0002}
+#mapWrap .leaflet-popup-content-wrapper,#mapWrap #plotMini,#pinChoices{border-radius:16px;background:#fff}
+#gridBar{background:#fff;color:#3a3a3c;border-top:1px solid #dedee3}
+#gridBar b{color:#0066cc}
+#originalPDF{border-radius:18px}
+.originalHead{background:#fff;color:var(--text);border-bottom:1px solid var(--border)}
+#originalPDF #originalClose{background:#f2f2f7;color:var(--accent)}
+#pdfView #pdDeleteDay{border-radius:10px}
+@media(max-width:900px){#viewTabs{padding:4px 5px;gap:2px}#viewTabs .tab-btn{padding-inline:3px}.panel{padding:12px}.card{padding:15px}header h1{font-size:19px}}
+@media(max-width:365px){.card{padding:11px}header h1{font-size:17px}}
+
 </style>
 </head>
 <body>
