@@ -1558,7 +1558,7 @@ document.getElementById('btnAuthReset').addEventListener('click', function(){
 });
 
 function fixMapSize(){
-  if(typeof map !== 'undefined' && map){ try{ map.invalidateSize(); }catch(e){} }
+  if(typeof map !== 'undefined' && map){ try{ map.invalidateSize({pan:false,animate:false}); }catch(e){} }
 }
 window.addEventListener('resize', fixMapSize);
 window.addEventListener('orientationchange', function(){ setTimeout(fixMapSize, 300); });
@@ -2416,9 +2416,9 @@ el('Clear').onclick=async()=>{
  await records('readwrite',s=>{for(const r of old)s.put(deleted(r))});
  await pruneOriginals(initial);clearReport();await refresh();sync();
 };
-function view(on){
+function view(on,zoom=true){
  closePlot();
- if(on){if(!layer)layer=L.layerGroup();layer.addTo(map);refresh().then(sync)}
+ if(on){if(!layer)layer=L.layerGroup();layer.addTo(map);refresh(zoom).then(sync)}
  else if(layer)map.removeLayer(layer);
 }
 function reset(){
@@ -3296,8 +3296,9 @@ function refreshElevTabLabels(){
 }
 
 async function switchView(view){
-  if(document.getElementById('appRoot').classList.contains('wideMap'))setMapExpanded(false);
+  map.stop();
   mapLabels.dismiss();currentView = view;
+  document.getElementById('map').classList.remove('jobExtentOverview');
   if(matchMedia('(max-width:900px)').matches)window.scrollTo(0,0);
   const btnT = document.getElementById('viewTabTransactions');
   const btnD = document.getElementById('viewTabDrawing');
@@ -3331,7 +3332,7 @@ async function switchView(view){
   map.closePopup();
 
 
-  dailyPDF.view(view==='transactions');
+  dailyPDF.view(view==='transactions',false);
   if(view === 'transactions'){
     currentElevKey = null;
     btnT.classList.add('active');
