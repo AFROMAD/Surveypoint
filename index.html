@@ -664,6 +664,7 @@ input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdChec
 #map .vertexTag{font-size:calc(13px * var(--pin-scale))}
 #map.jobExtentOverview .pdPin.hasJobBoundary{visibility:hidden!important;pointer-events:none!important}
 #map.jobExtentOverview .pdPin.hasJobBoundary>*{pointer-events:none!important}
+#mapWrap #btnResetNorth{z-index:1300!important;pointer-events:auto!important;touch-action:manipulation!important}
 </style>
 </head>
 <body>
@@ -2461,6 +2462,7 @@ function enableToolHints(){
  const hint=document.getElementById('mapHint');
  function hide(){hint.hidden=true}
  for(const b of document.querySelectorAll('#mapWrap .map-fab, .leaflet-control-layers-toggle')){
+  if(b.id==='btnResetNorth')continue;
   let timer,pressed=false;
   b.addEventListener('keydown',()=>{pressed=false});
   const cancel=()=>clearTimeout(timer);
@@ -3045,15 +3047,19 @@ document.getElementById('btnMyLocation').addEventListener('click', function(){
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
 });
 
-document.getElementById('btnResetNorth').addEventListener('click', function(e){
+const northButton=document.getElementById('btnResetNorth');
+function resetNorth(e){
   e.preventDefault();
   e.stopPropagation();
-  if(map && typeof map.setBearing === 'function'){
-    map.setBearing(0);
-    this.style.display='none';
-    mapLabels.schedule();
-  }
-});
+  if(!map || typeof map.setBearing!=='function')return;
+  map.stop();
+  map.setBearing(0);
+  map.fire('moveend');
+  mapLabels.schedule();
+  northButton.style.display='none';
+}
+northButton.addEventListener('pointerup',resetNorth);
+northButton.addEventListener('click',resetNorth);
 
 document.getElementById('btnZoomExtent').addEventListener('click', function(){
 
