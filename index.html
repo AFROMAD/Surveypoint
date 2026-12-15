@@ -1570,8 +1570,52 @@ function updateUserLabel(user){
   if(user) el.title = user.email;
 }
 
+const ADMIN_UID='CeQDA31dFDTMUxdXRvCiniNM7j43';
+let presenceTimer,adminTimer;
+const adminButton=document.createElement('button');
+adminButton.textContent='Admin';adminButton.hidden=true;
+adminButton.className='btn-small';
+document.getElementById('btnLogout').before(adminButton);
+const adminPanel=document.createElement('dialog');
+adminPanel.style.cssText='width:min(92vw,650px);max-height:80vh;overflow:auto;border:0;border-radius:18px;padding:20px;background:var(--surface,#fff);color:var(--text,#222)';
+document.body.append(adminPanel);
+const adminClose=document.createElement('button');adminClose.textContent='إغلاق ×';adminClose.onclick=()=>adminPanel.close();
+const adminBody=document.createElement('div');adminPanel.append(adminClose,adminBody);
+async function presenceRequest(user,method,body){
+ const token=await user.getIdToken();
+ const path=method==='GET'?'presence':'presence/'+user.uid;
+ const res=await fetch(FIREBASE_URL+'/'+path+'.json?auth='+encodeURIComponent(token),{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+ if(!res.ok)throw Error('Firebase '+res.status);
+ return res.json();
+}
+async function pulse(user){
+ if(auth.currentUser?.uid!==user.uid||document.visibilityState!=='visible')return;
+ try{await presenceRequest(user,'PUT',{email:user.email,lastSeen:{'.sv':'timestamp'}})}catch(e){}
+}
+async function showAdmin(){
+ const user=auth.currentUser;if(user?.uid!==ADMIN_UID||!adminPanel.open)return;
+ try{
+ const data=await presenceRequest(user,'GET');
+ if(auth.currentUser?.uid!==ADMIN_UID||!adminPanel.open)return;
+ const rows=Object.values(data||{}).sort((a,b)=>b.lastSeen-a.lastSeen);
+ const now=Date.now(),online=rows.filter(x=>now-x.lastSeen<90000).length;
+ adminBody.replaceChildren();
+ const h=document.createElement('h2');h.textContent='SurveyPoint Admin';adminBody.append(h);
+ const summary=document.createElement('p');summary.textContent='المستخدمون: '+rows.length+' | متصل تقريباً: '+online;adminBody.append(summary);
+ for(const x of rows){const p=document.createElement('p');p.style.cssText='padding:12px;border-bottom:1px solid #8884;overflow-wrap:anywhere';p.textContent=(now-x.lastSeen<90000?'🟢 ':'⚪ ')+x.email+' | '+new Date(x.lastSeen).toLocaleString();adminBody.append(p)}
+ }catch(e){adminBody.textContent='تعذر قراءة سجل النشاط. تحقق من قواعد Firebase.'}
+}
+adminButton.onclick=()=>{if(auth.currentUser?.uid!==ADMIN_UID)return;adminPanel.showModal();showAdmin();clearInterval(adminTimer);adminTimer=setInterval(showAdmin,15000)};
+adminPanel.addEventListener('close',()=>{clearInterval(adminTimer);adminBody.replaceChildren()});
+document.addEventListener('visibilitychange',()=>{if(auth?.currentUser)pulse(auth.currentUser)});
 if(auth){
   auth.onAuthStateChanged(function(user){
+    clearInterval(presenceTimer);clearInterval(adminTimer);
+    adminButton.hidden=user?.uid!==ADMIN_UID;
+    adminButton.style.display=user?.uid===ADMIN_UID?'':'none';
+    if(adminPanel.open)adminPanel.close();
+    if(user){pulse(user);presenceTimer=setInterval(()=>pulse(user),30000);}
+
     if(user){
       currentUid = user.uid;
       updateUserLabel(user);
