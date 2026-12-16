@@ -659,9 +659,31 @@ input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdChec
 @media(max-width:900px){#viewTabs{padding:4px 5px;gap:2px}#viewTabs .tab-btn{padding-inline:3px}.panel{padding:12px}.card{padding:15px}header h1{font-size:19px}}
 @media(max-width:365px){.card{padding:11px}header h1{font-size:17px}}
 
-/* V63: larger transaction labels and boundary-only extent overview */
-#map .pdPin>span{font-size:16px;padding:5px 9px;min-width:48px}
-#map.mapFar .pdPin>span{font-size:15px;padding:4px 7px}
+/* Survey target marker: round instrument-style target joined to a plot-number capsule. */
+#map .pdPin{--pinColor:#066c60;--pinAccent:#066c60}
+#map .pdPin.pointPin{--pinColor:#075ebb;--pinAccent:#075ebb}
+#map .pdPin.pdFinished{--pinColor:#7024b5;--pinAccent:#7024b5}
+#map .pdPin.pdMixed{--pinAccent:#7024b5}
+#map .pdPin>span{
+ display:inline-flex;align-items:center;gap:5px;min-width:48px;max-width:165px;
+ background:#fff;color:#102a3a;border:1.5px solid var(--pinColor);border-radius:999px;
+ padding:2px 9px 2px 2px;box-shadow:0 0 0 1.5px #ffffffeb,0 3px 8px #071f3855;
+ font:700 16px/1.2 'Segoe UI',Arial,sans-serif;white-space:nowrap;overflow:visible;cursor:pointer;
+}
+#map .pdPin>span::before{content:none}
+#map .pdPin .plotNumber{font:inherit;font-variant-numeric:tabular-nums;max-width:125px;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+#map .pdPin .plotTarget{
+ flex:none;position:relative;display:block;width:25px;height:25px;border-radius:50%;background:var(--pinColor);
+ box-shadow:inset 0 0 0 1px #ffffff36;pointer-events:none;
+}
+#map .pdPin .plotTarget::before{content:'';position:absolute;inset:5px;border:1.4px solid #fff;border-radius:50%;background:radial-gradient(circle,#fff 0 1.8px,transparent 2px)}
+#map .pdPin .plotTarget::after{content:'';position:absolute;inset:2px;background:linear-gradient(#fff,#fff) center top/1px 5px no-repeat,linear-gradient(#fff,#fff) center bottom/1px 5px no-repeat,linear-gradient(#fff,#fff) left center/5px 1px no-repeat,linear-gradient(#fff,#fff) right center/5px 1px no-repeat}
+#map .pdPin.pdMixed .plotTarget{background:linear-gradient(135deg,var(--pinColor) 50%,var(--pinAccent) 50%)}
+#map .pdPin.pdFinished .plotTarget::before{inset:auto;left:8px;top:5px;width:6px;height:12px;border:solid #fff;border-width:0 2px 2px 0;border-radius:0;background:none;transform:rotate(45deg)}
+#map .pdPin.pdFinished .plotTarget::after{content:none}
+#map.mapFar .pdPin>span{font-size:15px;padding:2px 6px 2px 2px;border-radius:999px;gap:4px}
+#map.mapFar .pdPin .plotTarget{width:23px;height:23px}
+#map.mapFar .pdPin.pdFinished .plotTarget::before{left:7px;top:4px}
 #map .vertexTag{font-size:calc(13px * var(--pin-scale))}
 #map.jobExtentOverview .pdPin.hasJobBoundary{visibility:hidden!important;pointer-events:none!important}
 #map.jobExtentOverview .pdPin.hasJobBoundary>*{pointer-events:none!important}
@@ -2347,8 +2369,8 @@ async function draw(zoom=false,fromManual=false,cooperative=false){
   const center=shape?shape.getCenter():path[0];
   const partial=stats.done||group.some(x=>x.partial);
   const pinClass='pdPin'+(isPointJob?' pointPin':'')+(finished?' pdFinished':partial?' pdMixed':'');
-  const prefix=isPointJob?'':finished?'✓ ':stats.done?stats.done+'/'+stats.count+' · ':'';
-  const marker=L.marker(center,{title:r.plot,icon:L.divIcon({className:pinClass,iconSize:[64,30],html:'<span>'+prefix+esc(r.plot)+'</span>'})}).addTo(layer);
+  const prefix=isPointJob||finished?'':stats.done?stats.done+'/'+stats.count+' · ':'';
+  const marker=L.marker(center,{title:r.plot,icon:L.divIcon({className:pinClass,iconSize:[64,32],html:'<span><i class="plotTarget" aria-hidden="true"></i><b class="plotNumber">'+prefix+esc(r.plot)+'</b></span>'})}).addTo(layer);
   const open=()=>focusPlot(group,group.find(x=>activeTab==='all'||!!x.done===(activeTab==='done'))||r,center,path);
   mapLabels.register('transactions',marker,center,r.plot,open);
   if(shape)shape.on('click',open);
