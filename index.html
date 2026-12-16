@@ -508,6 +508,7 @@ details.adv>summary::before,.card h3::before,.pdRow strong::before{color:var(--a
 #plotMini .pcTitle button{background:transparent;min-width:30px}
 #plotMini [data-close]{font-size:20px;padding:0}
 #plotMini [data-remove]{color:var(--danger)}
+#plotMini .pcWhatsApp{display:flex;align-items:center;justify-content:center;background:#087c49;color:#fff;text-decoration:none;font-weight:700;border-radius:7px;min-height:38px;padding:6px 10px;margin:0 0 6px}
 .pcMore{border-top:1px solid var(--border);margin-top:6px;padding:6px 2px;overflow-wrap:anywhere;background:#ffffffb5}
 .pcMore img{display:block;width:100%}
 .pcMore summary{cursor:pointer;padding:6px}
@@ -1094,8 +1095,9 @@ const TRANSLATIONS = {
   err_name_required: { ar:'الرجاء إدخال اسم أو رقم المعاملة.', en:'Please enter a transaction name or number.' },
   err_coords_required: { ar:'الرجاء إدخال الإحداثي الشرقي والشمالي.', en:'Please enter easting and northing.' },
   err_coords_invalid: { ar:'الإحداثيات المدخلة غير صحيحة.', en:'The entered coordinates are invalid.' },
-  err_easting_range: { ar:'قيمة الإحداثي الشرقي (Easting) تبدو غير منطقية لمنطقة الشارقة: ', en:'Easting value looks out of range for Sharjah: ' },
-  err_northing_range: { ar:'قيمة الإحداثي الشمالي (Northing) تبدو غير منطقية لمنطقة الشارقة: ', en:'Northing value looks out of range for Sharjah: ' },
+  err_easting_range: { ar:'الإحداثي الشرقي خارج نطاق UTM Zone 40N: ', en:'Easting is outside the UTM Zone 40N range: ' },
+  err_northing_range: { ar:'الإحداثي الشمالي خارج نطاق UTM Zone 40N: ', en:'Northing is outside the UTM Zone 40N range: ' },
+  err_zone_range: { ar:'الموقع خارج نطاق WGS 84 / UTM Zone 40N (54°–60° شرقاً، 0°–84° شمالاً).', en:'Location is outside WGS 84 / UTM Zone 40N (54°–60° E, 0°–84° N).' },
   err_convert_failed: { ar:'تعذر تحويل الإحداثيات: ', en:'Failed to convert coordinates: ' },
   err_save_failed: { ar:'تعذر حفظ البيانات على هذا الجهاز.', en:'Failed to save data on this device.' },
   bulk_line_unclear: { ar:'صيغة غير مفهومة', en:'Unrecognized format' },
@@ -2188,6 +2190,8 @@ function focusPlot(group,item,center,path,reveal=false){
  const ar=lang==='ar',r=item,i=group.indexOf(item);
  const field=(name,img)=>img?'<img src="'+img+'" alt="الاسم من الشهادة">':esc(name||'—');
  const nav='https://www.google.com/maps/dir/?api=1&destination='+center.lat+','+center.lng;
+ const mobile=phone(String(r.tel||''));
+ const whatsapp=mobile?'https://wa.me/971'+mobile.slice(1):'';
  mini.innerHTML='<div class="pcTitle"><b>'+badge(r)+' '+esc(r.plot)+'</b>'+
  (r.tel?'<a dir="ltr" href="tel:'+r.tel+'">'+r.tel+'</a>':'')+
  (group.length>1?'<button data-next>'+ (i+1)+' / '+group.length+' ›</button>':'')+
@@ -2195,7 +2199,7 @@ function focusPlot(group,item,center,path,reveal=false){
  '<div class="pcActions"><button class="pdToggle" aria-pressed="'+!!r.done+'">'+(r.done?tr('btn_undo'):tr('btn_finish'))+'</button>'+
  '<a target="_blank" rel="noopener" href="'+nav+'">'+(ar?'ذهاب':'Go')+'</a><button data-share>'+(ar?'مشاركة':'Share')+'</button>'+
  '<button data-more aria-expanded="false">'+(ar?'التفاصيل':'Details')+'</button></div>'+
- '<div class="pcMore" hidden>'+(r.members?'':'<button type="button" data-original>'+(ar?'عرض الأصل':'View original')+'</button><div>'+(ar?'المالك':'Owner')+' · '+field(r.owner,r.ownerImg)+'</div><div>'+(ar?'المقاول':'Contractor')+' · '+field(r.contractor,r.contractorImg)+'</div>')+
+ '<div class="pcMore" hidden>'+(whatsapp?'<a class="pcWhatsApp" target="_blank" rel="noopener noreferrer" href="'+whatsapp+'">'+(ar?'إرسال رسالة واتساب':'Send WhatsApp message')+'</a>':'')+(r.members?'':'<button type="button" data-original>'+(ar?'عرض الأصل':'View original')+'</button><div>'+(ar?'المالك':'Owner')+' · '+field(r.owner,r.ownerImg)+'</div><div>'+(ar?'المقاول':'Contractor')+' · '+field(r.contractor,r.contractorImg)+'</div>')+
  '<small>'+esc([r.area,r.file].filter(Boolean).join(' · '))+'</small><div>'+esc(r.notes||'')+'</div>'+
  '<div class="pcActions"><button data-note>'+(ar?'ملاحظة':'Notes')+'</button><button data-stage>'+(ar?'المرحلة ':'Stage ')+(r.stage||'—')+'</button><button data-remove>'+(ar?'حذف':'Delete')+'</button></div>'+
  '<details><summary>'+r.points.length+' '+(ar?'نقاط':'points')+'</summary><div dir="ltr">'+r.points.map((p,j)=>'<div class="oneCorner"><b>'+esc(String(r.labels?.[j]??j+1))+'</b> '+p.join(' , ')+(r.members?'<div data-corner="'+j+'"></div>':'')+'</div>').join('')+'</div></details></div>';
@@ -2791,16 +2795,21 @@ function escapeHtml(str){
   return d.innerHTML;
 }
 
+// Geographic bounds of WGS 84 / UTM zone 40N; allow for millimetre rounding.
+function withinZone40N(p){
+  const eps=1e-6;
+  return Number.isFinite(p?.lat)&&Number.isFinite(p?.lng)&&p.lat>=-eps&&p.lat<=84+eps&&p.lng>=54-eps&&p.lng<=60+eps;
+}
 function buildTransaction(name, eVal, nVal, stageVal){
   // يرجع { error } أو { transaction }
   if(!eVal && eVal !== 0 || !nVal && nVal !== 0){ return { error: tr('err_coords_required') }; }
 
-  const easting = parseFloat(eVal);
-  const northing = parseFloat(nVal);
+  const easting = Number(eVal);
+  const northing = Number(nVal);
 
-  if(isNaN(easting) || isNaN(northing)){ return { error: tr('err_coords_invalid') }; }
+  if(!Number.isFinite(easting) || !Number.isFinite(northing)){ return { error: tr('err_coords_invalid') }; }
   if(easting < 100000 || easting > 900000){ return { error: tr('err_easting_range') + easting }; }
-  if(northing < 2000000 || northing > 3500000){ return { error: tr('err_northing_range') + northing }; }
+  if(northing < 0 || northing > 9400000){ return { error: tr('err_northing_range') + northing }; }
 
   let stage = parseInt(stageVal, 10);
   if(isNaN(stage) || stage < 1 || stage > 5){ stage = 1; }
@@ -2811,6 +2820,7 @@ function buildTransaction(name, eVal, nVal, stageVal){
   }catch(e){
     return { error: tr('err_convert_failed') + easting + ',' + northing };
   }
+  if(!withinZone40N(latlng))return { error: tr('err_zone_range') };
 
   return {
     transaction: {
@@ -3934,7 +3944,7 @@ function openLongPressModal(latlng){
   try{ en = proj4('EPSG:4326', 'EPSG:32640', [latlng.lng, latlng.lat]); }catch(e){ return; }
   const E = Math.round(en[0] * 1000) / 1000, N = Math.round(en[1] * 1000) / 1000;
   lpLastAt = now;
-  if(!inUtmRange(E, N)){ showMapWarning(tr('lp_out_of_range')); return; }
+  if(!withinZone40N(latlng)){ showMapWarning(tr('err_zone_range')); return; }
 
   lpPoint = { E: E, N: N, lat: latlng.lat, lng: latlng.lng };
   lpOpenedAt = now;
