@@ -1793,7 +1793,10 @@ function workDate(){
 }
 const dailyPDF=(()=>{
 const el=id=>document.getElementById('pd'+id), esc=escapeHtml;
-let layer, rows=[],shown=[], db, busy=false, stop=false, generation=0, sequence=0;
+let layer, rows=[],shown=[], db, busy=false, stop=false, generation=0, sequence=0, drawVersion=0;
+// Release the main thread so progress, scrolling and cancellation can paint.
+const uiPause=(ms=0)=>new Promise(resolve=>setTimeout(resolve,ms));
+const plotOrder=new Intl.Collator('en',{numeric:true});
 // Dates remain storage partitions, not UI filters.
 const batchFor=(uid,date)=>JSON.stringify([uid,date]);
 function batchDate(batch,uid=currentUid){
@@ -2165,7 +2168,7 @@ async function sync(fitOnChange=false){
   }
    }catch(e){dayError=e}
   }
-  if(changed&&active())await refresh(fitOnChange===true);
+  if(changed&&active()&&!busy)await refresh(fitOnChange===true);
   if(indexError||dayError)throw indexError||dayError;
   message('تمت المزامنة');
  }catch(e){
@@ -2307,13 +2310,15 @@ el('Export').onclick=()=>{
 };
 
 
-function draw(zoom=false,fromManual=false){
+async function draw(zoom=false,fromManual=false,cooperative=false){
+ const version=++drawVersion;
  updateExport();
  if(currentView!=='transactions'||!layer)return;
  closePlot();
  mapLabels.reset('transactions');layer.clearLayers();map.closePopup();shown=[];
  const q=normal(el('Search').value).toLowerCase(),list=el('List');
  list.replaceChildren();
+ let fragment=document.createDocumentFragment(),lastYield=performance.now();
  const totals=new Map();
  const combined=rows.concat(pointRecords());
  const parcelKey=r=>r.key||groupKeyOf(r.members[0]);
@@ -2323,7 +2328,7 @@ function draw(zoom=false,fromManual=false){
  }
  const groups=new Map();
  const exact=q&&combined.some(r=>r.plot.toLowerCase()===q);
- for(const r of combined.sort((a,b)=>a.plot.localeCompare(b.plot,'en',{numeric:true}))){
+ for(const r of combined.sort((a,b)=>plotOrder.compare(a.plot,b.plot))){
   if(exact&&r.plot.toLowerCase()!==q)continue;
   if(![r.plot,r.contractor,r.owner,r.tel,r.area,r.file,r.notes,...(r.members||[]).flatMap(t=>[t.name,t.notes,t.easting,t.northing])].join(' ').toLowerCase().includes(q))continue;
   const k=parcelKey(r);
@@ -2372,26 +2377,33 @@ function draw(zoom=false,fromManual=false){
      }
      line.append(choices);
     }
-    list.append(line);
+    fragment.append(line);
+  }
+  if(cooperative&&performance.now()-lastYield>=16){
+   list.append(fragment);fragment=document.createDocumentFragment();
+   await uiPause(0);
+   if(version!==drawVersion||currentView!=='transactions')return;
+   lastYield=performance.now();
   }
  }
+ list.append(fragment);
  el('Clear').hidden=!rows.length;
  mapLabels.schedule();
  el('Count').textContent=rows.length?'PDF · '+rows.length:'';
  if(!fromManual)renderAll(false,true);
  if(zoom)fit();
 }
-async function refresh(zoom=true){
+async function refresh(zoom=true,cooperative=false){
  el('ExportInfo').textContent='';
  const uid=currentUid,seq=++sequence;
  try{
   const result=await accountRecords(uid);
-  if(seq===sequence&&uid===currentUid){rows=result.filter(r=>!r.removed);draw(zoom)}
+  if(seq===sequence&&uid===currentUid){rows=result.filter(r=>!r.removed);await draw(zoom,false,cooperative)}
  }catch{status('تعذّر فتح التخزين المحلي. تأكّد من السماح بتخزين بيانات الموقع.')}
 }
 function lock(v){
  busy=v;updateExport();for(const id of ['Add','Clear'])el(id).disabled=v;
- el('Progress').hidden=el('Stop').hidden=!v;
+ el('Progress').hidden=el('Stop').hidden=!v;el('Stop').disabled=false;
 }
 async function ingest(files){
  if(!files.length||busy||!currentUid)return;resetJobFilter();
@@ -2400,25 +2412,31 @@ async function ingest(files){
  let added=0,skipped=0,failed=0;
  let worker;const bar=el('Progress');bar.max=files.length;bar.value=0;
  try{
-  status('تجهيز قارئ PDF…');
+  status('تجهيز '+files.length+' ملف PDF…');
+  await uiPause(24);
+  if(stop||token!==generation){if(token===generation)status('توقف الاستيراد قبل قراءة الملفات.');return}
   const pdf=await reader();
   const savedFiles=new Set();
   worker=new pdf.PDFWorker();await worker.promise;
   const keys=new Map((await accountRecords(currentUid)).filter(r=>!r.removed).map(r=>[remoteId(r),r]));
   // Finish machine-readable pages before asking for image confirmation.
   const jobs=files.map(file=>({file})),queued=new Set();
-  let reviewed=0;
+  let reviewed=0,lastYield=performance.now();
   for(const {file,reviewPage} of jobs){
    if(stop||token!==generation)break;
    let task;
    try{
     if(reviewPage){
-      if(!reviewed){await refresh(false);bar.max=queued.size;bar.value=0}
+      if(!reviewed){bar.max=queued.size;bar.value=0}
       status('مراجعة صورة '+(++reviewed)+' من '+queued.size+' · '+file.name);
     }else status('قراءة '+(bar.value+1)+' من '+files.length+' · '+file.name);
+    // Yield after the status update; avoid making an additional full copy of the PDF.
+    await uiPause();lastYield=performance.now();
+    if(stop||token!==generation)break;
     const data=new Uint8Array(await file.arrayBuffer());
     const hash=await digestPDF(data);
-    const blob=new Blob([data],{type:'application/pdf'});
+    if(stop||token!==generation)break;
+    const blob=file.slice(0,file.size,'application/pdf');
     async function keepFile(sourceBatch=batch){
      const originalKey=sourceBatch+':'+hash;
      if(savedFiles.has(originalKey)||token!==generation)return;
@@ -2429,6 +2447,8 @@ async function ingest(files){
     task=pdf.getDocument({data,worker,isEvalSupported:false});
     const doc=await task.promise;
     for(let i=reviewPage||1;i<=(reviewPage||doc.numPages)&&!stop&&token===generation;i++){
+     if(performance.now()-lastYield>=16){await uiPause();lastYield=performance.now()}
+     if(stop||token!==generation)break;
      const key=batch+':'+hash+':'+i,id=hash+'_'+i;
      if(keys.has(id)){await keepFile(keys.get(id).batch);skipped++;continue}
      let page;
@@ -2454,11 +2474,20 @@ async function ingest(files){
     }
    }catch(e){failed++;issue(file.name+' · '+(e.name==='PasswordException'?'ملف محمي':e.message))}
    finally{await task?.destroy().catch(()=>{});bar.value++}
-   if(bar.value%50===0&&token===generation)await refresh(false);
+   // Do not repeatedly rebuild the entire map and table during a multi-file import.
   }
   if(token===generation)status((stop?'توقف الاستيراد · ':'')+'أُضيفت '+added+' · مكررة أو متخطاة '+skipped+' · تعذّرت قراءة '+failed);
  }catch(e){status('تعذّر تجهيز الاستيراد. تحقق من الإنترنت والتخزين المحلي. '+e.message)}
- finally{worker?.destroy();lock(false);if(token===generation){await refresh();sync();if(added&&currentView==="transactions")document.getElementById("mapWrap").scrollIntoView({behavior:"smooth"})}}
+ finally{
+  worker?.destroy();
+  if(token===generation){
+   const resultMessage=el('Status').textContent;
+   status('جارٍ تحديث الخريطة وقائمة المعاملات…');el('Stop').disabled=true;bar.removeAttribute('value');
+   await uiPause(24);if(token===generation)await refresh(true,true);
+   if(token===generation){if(el('Status').textContent==='جارٍ تحديث الخريطة وقائمة المعاملات…')status(resultMessage);lock(false);sync();if(added&&currentView==='transactions')document.getElementById('mapWrap').scrollIntoView({behavior:'smooth'})}
+   else lock(false);
+  }else lock(false);
+ }
 }
 document.getElementById('tabAll').onclick=()=>{activeTab='all';renderAll(false)};
 
@@ -2505,11 +2534,11 @@ el('Clear').onclick=async()=>{
 function view(on,zoom=true){
  closePlot();
  if(on){if(!layer)layer=L.layerGroup();layer.addTo(map);refresh(zoom).then(()=>sync(zoom))}
- else if(layer)map.removeLayer(layer);
+ else if(layer){drawVersion++;map.removeLayer(layer)}
 }
 function reset(){
  mapLabels.reset('transactions');mapLabels.reset('survey');mapLabels.dismiss();
- viewer.close();generation++;sequence++;stop=true;rows=[];shown=[];layer?.clearLayers();el('Check').close('skip');
+ viewer.close();generation++;sequence++;drawVersion++;stop=true;rows=[];shown=[];layer?.clearLayers();el('Check').close('skip');
  el('Search').value='';el('List').replaceChildren();el('State').textContent='';clearReport();
  closePlot();if(layer)map.removeLayer(layer);transactions=[];selectMode=false;selectedIds.clear();resetJobFilter();
 }
