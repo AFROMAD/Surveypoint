@@ -746,13 +746,13 @@ input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdChec
 
 <div class="panel" id="transactionsView"><section id="pdfView" dir="rtl">
  <div class="card">
-  <div class="pdRow"><strong>معاملات اليوم</strong><input type="date" id="pdDay" aria-label="تاريخ العمل"></div>
+  <div class="pdRow"><strong>كل المعاملات</strong></div>
  <div class="pdRow"><button id="pdExport" disabled>تصدير TXT</button><button id="pdSync">مزامنة</button><small id="pdState" role="status"></small><button id="pdStop" hidden>إيقاف</button></div>
   <progress hidden id="pdProgress"></progress><div role="status" id="pdStatus"></div>
   <details id="pdErrors" hidden><summary>ملفات تحتاج مراجعة</summary><div></div></details>
   <small id="pdExportInfo" role="status" style="display:block;overflow-wrap:anywhere"></small>
-  <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في معاملات اليوم"><button id="pdFit">عرض النتائج</button></div>
-  <label class="pdHistory"><input type="checkbox" id="includePast">إظهار نقاط الإدخال من تواريخ أخرى على الخريطة</label>
+  <div class="pdRow"><input id="pdSearch" type="search" placeholder="رقم القطعة، المالك، المقاول أو الهاتف" aria-label="بحث في المعاملات"><button id="pdFit">عرض النتائج</button></div>
+
      <div class="tabs" id="statusTabs">
       <button class="tab-btn active" id="tabAll">الكل</button><button class="tab-btn" id="tabPending" data-tab="pending">قيد التنفيذ (0)</button>
       <button class="tab-btn" id="tabDone" data-tab="done">منتهية (0)</button>
@@ -810,7 +810,7 @@ input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdChec
   </details>
 
 
-  <small class="syncHint">تتزامن بيانات القطع مع حسابك حسب يوم العمل. تبقى ملفات PDF الأصلية على جهازك.</small>
+  <small class="syncHint">تتزامن كل المعاملات مع حسابك. تبقى ملفات PDF الأصلية على جهازك.</small>
  </div>
 </section>
   <details class="card adv" id="advTools">
@@ -824,7 +824,7 @@ input:not([type=checkbox]),select,textarea,#pdfView input,#pdCheck input,#pdChec
       <button class="btn-small" id="btnMarkAllDone" style="background:var(--positive); color:var(--positive-ink); flex:1;" data-i18n="btn_mark_all_done">تحديد الكل كمنتهية</button>
       <button class="btn-small" id="btnDeleteAll" style="background:var(--danger); color:var(--danger-ink); flex:1;" data-i18n="btn_delete_all">حذف كل النقاط</button>
     </div>
-    <div class="pdRow"><button class="btn-small btn-del" id="pdClear">حذف PDF اليوم</button></div>
+    <div class="pdRow"><button class="btn-small btn-del" id="pdClear">حذف كل معاملات PDF</button></div>
   </details>
 
 </div>
@@ -1074,8 +1074,8 @@ const TRANSLATIONS = {
   btn_select_mode: { ar:'تحديد للحذف', en:'Select to delete' },
   btn_delete_selected: { ar:'حذف المحدد', en:'Delete selected' },
   btn_cancel: { ar:'إلغاء', en:'Cancel' },
-  btn_mark_all_done: { ar:'إنهاء نقاط اليوم غير PDF', en:'Mark all as done' },
-  btn_delete_all: { ar:'حذف نقاط اليوم غير PDF', en:'Delete all points' },
+  btn_mark_all_done: { ar:'إنهاء كل النقاط غير PDF', en:'Mark all as done' },
+  btn_delete_all: { ar:'حذف كل النقاط غير PDF', en:'Delete all points' },
   empty_default: { ar:'اضغط مطولاً على الخريطة لإضافة أول نقطة.', en:'No transactions yet — long-press the map to add your first point ' },
   empty_tab: { ar:'لا توجد معاملات ضمن هذا التبويب', en:'No transactions in this tab' },
   empty_done: { ar:'لا توجد معاملات منتهية بعد', en:'No completed transactions yet' },
@@ -1211,7 +1211,7 @@ const TRANSLATIONS = {
   btn_confirm_ok: { ar:'نعم، متأكد', en:'Yes, I am sure' },
   err_delete_cloud: { ar:'تم الحذف على جهازك لكن تعذر تنفيذه في السحابة (لا يوجد اتصال؟). سيُعاد المحاولة تلقائياً عند توفر الإنترنت ولن تعود النقاط المحذوفة.', en:'Deleted on this device, but the cloud could not be updated (offline?). It will retry automatically when the internet is back, and the deleted points will not return.' },
   adv_add: { ar:'إضافة نقطة بالإحداثيات', en:'Add a point by coordinates' },
-  adv_tools: { ar:'إدارة معاملات اليوم', en:'More tools' },
+  adv_tools: { ar:'إدارة المعاملات', en:'More tools' },
   btn_more: { ar:'⋯ المزيد', en:'⋯ More' },
   btn_locate_map: { ar:'على الخريطة', en:'Show on map' },
   fab_loc: { ar:'موقعي', en:'My location' },
@@ -1786,12 +1786,25 @@ const mapLabels=(()=>{
 })();
 
 
+function workDate(){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const get=type=>parts.find(p=>p.type===type).value;
+ return get('year')+'-'+get('month')+'-'+get('day');
+}
 const dailyPDF=(()=>{
 const el=id=>document.getElementById('pd'+id), esc=escapeHtml;
 let layer, rows=[],shown=[], db, busy=false, stop=false, generation=0, sequence=0;
-const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Dubai'}).format(new Date());
-el('Day').value=day();
-const scope=()=>JSON.stringify([currentUid,el('Day').value]);
+// Dates remain storage partitions, not UI filters.
+const batchFor=(uid,date)=>JSON.stringify([uid,date]);
+function batchDate(batch,uid=currentUid){
+ try{const v=JSON.parse(batch);return Array.isArray(v)&&v.length===2&&v[0]===uid&&/^\d{4}-\d{2}-\d{2}$/.test(v[1])?v[1]:null}catch{return null}
+}
+const belongs=r=>!!currentUid&&!!batchDate(r.batch);
+function accountRecords(uid){
+ if(!uid)return Promise.resolve([]);
+ const prefix=JSON.stringify([uid]).slice(0,-1)+',';
+ return records('readonly',s=>s.index('batch').getAll(IDBKeyRange.bound(prefix,prefix+'\uffff'))).then(rs=>rs.filter(r=>batchDate(r.batch,uid)));
+}
 async function records(mode,action){
  if(!db)db=await new Promise((ok,fail)=>{
    const req=indexedDB.open('dailyPlotsV1',1);
@@ -1899,7 +1912,7 @@ const viewer=(()=>{
   }catch{if(session===s)get('Msg').textContent='تعذّرت المعاينة. يمكنك تنزيل الملف الأصلي وفتحه على جهازك.'}
  }
  async function open(r){
-  if(r.batch!==scope()||r.members)return;
+  if(!belongs(r)||r.members)return;
   release();
   const s=session={r,page:Number(r.key.split(':').pop())||1,zoom:1,serial:0};
   get('Title').textContent='ملف القطعة '+r.plot+' · '+r.file;
@@ -2063,24 +2076,41 @@ function remoteId(r){return r.key.slice(r.batch.length+1).replace(':','_')}
 // Shallow reads include completion flags, so polling need not download every PDF record.
 const doneKey=id=>'done_'+id;
 function deleted(r){return {key:r.key,batch:r.batch,dirty:crypto.randomUUID(),removed:true}}
-async function sync(){
- if(!currentUid||!auth?.currentUser||!el('Day').value)return;
+async function sync(fitOnChange=false){
+ if(!currentUid||!auth?.currentUser)return;
  if(syncing||busy){again=true;return}
  syncing=true;again=false;updateExport();
- const uid=currentUid,batch=scope(),date=el('Day').value,token=generation;
- const active=()=>generation===token&&scope()===batch;
+ const uid=currentUid,token=generation;
+ const active=()=>generation===token&&currentUid===uid&&auth?.currentUser?.uid===uid;
  const message=s=>{if(active()){el('State').dataset.ok=String(s==='تمت المزامنة');el('State').textContent=s}};
  try{
   message('جارٍ المزامنة…');
   const jwt=await auth.currentUser.getIdToken();
-  const root=FIREBASE_URL+'/users/'+uid+'/dailyPlots/'+date+'.json?auth='+encodeURIComponent(jwt);
-  async function request(extra,body,endpoint=root){
+  const base=FIREBASE_URL+'/users/'+uid+'/dailyPlots',authQuery='.json?auth='+encodeURIComponent(jwt);
+  async function request(extra,body,endpoint){
    if(!active())throw Error();
-   const resp=await fetch(endpoint+extra,{cache:'no-store',signal:AbortSignal.timeout(30000),...(body?{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
-   if(!resp.ok)throw Error(String(resp.status));
-   return resp.status===204?null:resp.json();
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
+   try{
+    const resp=await fetch(endpoint+extra,{cache:'no-store',signal:controller.signal,...(body?{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+    if(!resp.ok)throw Error(String(resp.status));
+    return resp.status===204?null:await resp.json();
+   }finally{clearTimeout(timeout)}
   }
-  const local=await records('readonly',s=>s.index('batch').getAll(batch));
+  const allLocal=await accountRecords(uid),groups=new Map();
+  for(const r of allLocal){const date=batchDate(r.batch,uid);if(!groups.has(date))groups.set(date,[]);groups.get(date).push(r)}
+  const dates=new Set([workDate(),...groups.keys()]);
+  let indexError=null,dayError=null,changed=false;
+  try{
+   const index=await request('&shallow=true',null,base+authQuery)||{};
+   for(const date of Object.keys(index))if(/^\d{4}-\d{2}-\d{2}$/.test(date))dates.add(date);
+  }catch(e){indexError=e}
+  // Reconcile the original dates separately, avoiding a migration.
+  for(const date of dates){
+   if(!active())return;
+   const batch=batchFor(uid,date),root=base+'/'+date+authQuery;
+   const onDate=(extra,body,endpoint=root)=>request(extra,body,endpoint);
+   const local=groups.get(date)||[];
+   try{
   const pending=local.filter(r=>r.dirty);
   for(let i=0;i<pending.length;i+=60){
    const chunk=pending.slice(i,i+60),patch={};
@@ -2091,7 +2121,7 @@ async function sync(){
     if(metaDirty||r.removed)patch['_edits/'+id]=r.removed?null:{notes:notes||'',stage:stage||0};
     patch[doneKey(id)]=!r.removed&&done?true:null;
    }
-   await request('&print=silent',patch);
+   await onDate('&print=silent',patch);
    await records('readwrite',s=>{
     for(const r of chunk){
      const q=s.get(r.key);
@@ -2101,16 +2131,16 @@ async function sync(){
     }
    });
   }
-  const index=await request('&shallow=true')||{};
+  const index=await onDate('&shallow=true')||{};
   const available=local.filter(r=>!r.removed);
   const known=new Set(available.map(remoteId));
-  const edits=index._edits?await request('',null,root.replace('.json?auth=','/_edits.json?auth='))||{}:{};
+  const edits=index._edits?await onDate('',null,base+'/'+date+'/_edits'+authQuery)||{}:{};
   const meta=id=>({notes:String(edits[id]?.notes||''),stage:[1,2,3,4,5].includes(edits[id]?.stage)?edits[id].stage:0});
   const changes=Object.keys(index).some(k=>k!=='_edits'&&!k.startsWith('done_')&&!known.has(k));
   const updated=available.filter(r=>index[remoteId(r)]&&(!!r.done!==!!index[doneKey(remoteId(r))]||(r.notes||'')!==meta(remoteId(r)).notes||(r.stage||0)!==meta(remoteId(r)).stage));
   const missing=available.filter(r=>!index[remoteId(r)]);
   if(changes||missing.length||updated.length){
-   const data=changes?await request('')||{}:null;
+   const data=changes?await onDate('')||{}:null;
    if(!active())return;
    await records('readwrite',s=>{
     if(!data)for(const r of updated){
@@ -2131,11 +2161,15 @@ async function sync(){
     }
    });
    if(missing.length)await pruneOriginals(batch);
-   if(active())await refresh(false);
+   changed=true;
   }
+   }catch(e){dayError=e}
+  }
+  if(changed&&active())await refresh(fitOnChange===true);
+  if(indexError||dayError)throw indexError||dayError;
   message('تمت المزامنة');
  }catch(e){
-  message(['401','403'].includes(e.message)?'تعذّرت المزامنة. راجع صلاحية الحساب لمسار dailyPlots في Firebase.':'المزامنة معلّقة · ستتم إعادة المحاولة');
+  message(['401','403'].includes(e.message)?'تعذّرت مزامنة كل التواريخ. يلزم السماح بقراءة dailyPlots للحساب في Firebase.':'المزامنة معلّقة · ستتم إعادة المحاولة');
  }finally{syncing=false;updateExport();if(again&&!busy){again=false;sync()}}
 }
 el('Sync').onclick=sync;
@@ -2143,7 +2177,7 @@ setInterval(()=>{if(currentView==='transactions'&&!document.hidden&&!busy&&!sync
 window.addEventListener('online',()=>{if(currentView==='transactions')sync()});
 
 async function togglePDF(item,button){
- if(item.batch!==scope()||button.disabled)return;
+ if(!belongs(item)||button.disabled)return;
  button.disabled=true;
  try{
   const batch=item.batch;
@@ -2156,7 +2190,7 @@ async function togglePDF(item,button){
     s.put({...r,done:!item.done,statusOnly:!r.dirty||!!r.statusOnly,dirty:crypto.randomUUID()});
    };
   });
-  if(scope()===batch){await refresh(false);sync()}
+  if(belongs(item)){await refresh(false);sync()}
  }catch{button.disabled=false;status('تعذّر حفظ حالة المعاملة. حاول مرة أخرى.')}
 }
 // The card lives outside the Leaflet panes so it stays at the bottom when fitting corners.
@@ -2169,7 +2203,7 @@ function closePlot(){
  if(corners){corners.clearLayers();map.removeLayer(corners)}
 }
 async function editPDF(item,change){
- if(item.batch!==scope())return;
+ if(!belongs(item))return;
  await records('readwrite',s=>{
   const q=s.get(item.key);
   q.onsuccess=()=>{
@@ -2177,10 +2211,10 @@ async function editPDF(item,change){
    s.put({...r,...change,metaDirty:true,statusOnly:!r.dirty||!!r.statusOnly,dirty:crypto.randomUUID()});
   }
  });
- if(scope()===item.batch){await refresh(false);sync()}
+ if(belongs(item)){await refresh(false);sync()}
 }
 async function removePDF(item){
- if(busy||!await askConfirm('حذف معاملة PDF للقطعة '+item.plot+'؟')||item.batch!==scope())return;
+ if(busy||!await askConfirm('حذف معاملة PDF للقطعة '+item.plot+'؟')||!belongs(item))return;
  await records('readwrite',s=>s.put(deleted(item)));await pruneOriginals(item.batch);await refresh(false);sync();
 }
 function focusPlot(group,item,center,path,reveal=false){
@@ -2245,9 +2279,9 @@ function counts(){
 }
 
 
-// Export the entire selected workday in the original UTM grid, in table order.
+// Export all account jobs in the original UTM grid.
 function gpsText(records){
- const all=transactions.filter(isTodayJob);
+ const all=transactions.slice();
  for(const r of records){
   if(valid(r))throw Error('راجع القطعة '+r.plot);
   r.points.forEach(([easting,northing],i)=>all.push({name:r.plot+'.'+(i+1),easting,northing}));
@@ -2255,17 +2289,17 @@ function gpsText(records){
  return pointText(all);
 }
 function updateExport(){
- el('Export').disabled=busy||syncing||!el('Day').value||(!rows.length&&!transactions.some(isTodayJob));
+ el('Export').disabled=busy||syncing||(!rows.length&&!transactions.length);
  el('DeleteDay').disabled=el('Export').disabled;
 }
 el('Export').onclick=()=>{
- if(busy||syncing||rows.some(r=>r.batch!==scope()))return;
+ if(busy||syncing||rows.some(r=>!belongs(r)))return;
  const feedback=el('ExportInfo');
  try{
   const result=gpsText(rows);
   const url=URL.createObjectURL(new Blob([result.text],{type:'text/plain;charset=utf-8'}));
   const a=document.createElement('a');
-  a.href=url;a.download='Plots_'+el('Day').value+'.txt';
+  a.href=url;a.download='Plots_All_'+workDate()+'.txt';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   feedback.textContent='تم تجهيز '+result.count+' نقطة من '+result.plots+' قطعة · '+a.download;
@@ -2349,20 +2383,20 @@ function draw(zoom=false,fromManual=false){
 }
 async function refresh(zoom=true){
  el('ExportInfo').textContent='';
- const batch=scope(),seq=++sequence;if(zoom){rows=[];draw()}
+ const uid=currentUid,seq=++sequence;
  try{
-  const result=await records('readonly',s=>s.index('batch').getAll(batch));
-  if(seq===sequence&&batch===scope()){rows=result.filter(r=>!r.removed);draw(zoom)}
+  const result=await accountRecords(uid);
+  if(seq===sequence&&uid===currentUid){rows=result.filter(r=>!r.removed);draw(zoom)}
  }catch{status('تعذّر فتح التخزين المحلي. تأكّد من السماح بتخزين بيانات الموقع.')}
 }
 function lock(v){
- busy=v;updateExport();for(const id of ['Day','Add','Clear'])el(id).disabled=v;
+ busy=v;updateExport();for(const id of ['Add','Clear'])el(id).disabled=v;
  el('Progress').hidden=el('Stop').hidden=!v;
 }
 async function ingest(files){
  if(!files.length||busy||!currentUid)return;resetJobFilter();
- if(!el('Day').value){status('اختر تاريخ العمل');return}
- const token=generation,batch=scope();stop=false;lock(true);clearReport();el('Search').value='';
+
+ const token=generation,batch=batchFor(currentUid,workDate());stop=false;lock(true);clearReport();el('Search').value='';
  let added=0,skipped=0,failed=0;
  let worker;const bar=el('Progress');bar.max=files.length;bar.value=0;
  try{
@@ -2370,7 +2404,7 @@ async function ingest(files){
   const pdf=await reader();
   const savedFiles=new Set();
   worker=new pdf.PDFWorker();await worker.promise;
-  const keys=new Set((await records('readonly',s=>s.index('batch').getAll(batch))).filter(r=>!r.removed).map(r=>r.key));
+  const keys=new Map((await accountRecords(currentUid)).filter(r=>!r.removed).map(r=>[remoteId(r),r]));
   // Finish machine-readable pages before asking for image confirmation.
   const jobs=files.map(file=>({file})),queued=new Set();
   let reviewed=0;
@@ -2384,19 +2418,19 @@ async function ingest(files){
     }else status('قراءة '+(bar.value+1)+' من '+files.length+' · '+file.name);
     const data=new Uint8Array(await file.arrayBuffer());
     const hash=await digestPDF(data);
-    const originalKey=batch+':'+hash;
-    const blob=savedFiles.has(hash)?null:new Blob([data],{type:'application/pdf'});
-    async function keepFile(){
-     if(savedFiles.has(hash)||token!==generation)return;
-     savedFiles.add(hash);
-     try{await originals('readwrite',s=>s.put({key:originalKey,batch,blob,name:file.name}))}
+    const blob=new Blob([data],{type:'application/pdf'});
+    async function keepFile(sourceBatch=batch){
+     const originalKey=sourceBatch+':'+hash;
+     if(savedFiles.has(originalKey)||token!==generation)return;
+     savedFiles.add(originalKey);
+     try{await originals('readwrite',s=>s.put({key:originalKey,batch:sourceBatch,blob,name:file.name}))}
      catch{issue(file.name+' · تعذّر حفظ الأصل في المتصفح. يمكنك ربطه من التفاصيل.')}
     }
     task=pdf.getDocument({data,worker,isEvalSupported:false});
     const doc=await task.promise;
     for(let i=reviewPage||1;i<=(reviewPage||doc.numPages)&&!stop&&token===generation;i++){
-     const key=batch+':'+hash+':'+i;
-     if(keys.has(key)){await keepFile();skipped++;continue}
+     const key=batch+':'+hash+':'+i,id=hash+'_'+i;
+     if(keys.has(id)){await keepFile(keys.get(id).batch);skipped++;continue}
      let page;
      try{
       page=await doc.getPage(i);
@@ -2413,7 +2447,7 @@ async function ingest(files){
       if(token!==generation)break;
       if(!r){skipped++;issue(file.name+' · تم تخطي الصورة');continue}
       Object.assign(r,{key,batch,file:file.name+(doc.numPages>1?' · ص '+i:'')});
-      await records('readwrite',s=>s.put({...r,dirty:crypto.randomUUID()}));keys.add(key);added++;await keepFile();
+      await records('readwrite',s=>s.put({...r,dirty:crypto.randomUUID()}));keys.set(id,r);added++;await keepFile();
       if(!r.tel||!(r.owner||r.ownerImg)||!(r.contractor||r.contractorImg))issue(r.file+' · بيانات تواصل ناقصة');
      }catch(e){failed++;issue(file.name+' · ص '+i+' · '+e.message)}
      finally{page?.cleanup()}
@@ -2427,7 +2461,7 @@ async function ingest(files){
  finally{worker?.destroy();lock(false);if(token===generation){await refresh();sync();if(added&&currentView==="transactions")document.getElementById("mapWrap").scrollIntoView({behavior:"smooth"})}}
 }
 document.getElementById('tabAll').onclick=()=>{activeTab='all';renderAll(false)};
-el('Day').onchange=()=>{resetJobFilter();selectedIds.clear();clearReport();el('State').removeAttribute('data-ok');el('State').textContent='';el('Search').value='';refresh().then(sync)};
+
 el('Add').onclick=()=>el('Files').click();
 el('Files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';ingest(files)};
 el('Stop').onclick=()=>stop=true;
@@ -2435,57 +2469,58 @@ el('Fit').onclick=fit;
 let timer;el('Search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>draw(true),240)};
 el('DeleteDay').onclick=async()=>{
  if(!currentUid||el('DeleteDay').disabled)return;
- const batch=scope(),token=generation,date=el('Day').value;
- const pdfs=rows.filter(r=>r.batch===batch),points=transactions.filter(isTodayJob);
+ const uid=currentUid,token=generation;
+ const pdfs=rows.filter(belongs),points=transactions.slice();
  const ids=new Set(points.map(t=>t.id)),count=pdfs.length+new Set(points.map(groupKeyOf)).size;
  const extra=points.some(t=>!t.createdAt)?' يشمل ذلك النقاط غير المؤرخة.':'';
- if(!count||!await askConfirm('حذف كل معاملات يوم '+date+' (العدد '+count+') من حسابك وكل الأجهزة المتزامنة؟ يشمل الحذف المعاملات المنتهية والمخفية بالفلاتر.'+extra+' لا يمكن التراجع عن الحذف.'))return;
- if(token!==generation||batch!==scope()||busy||syncing)return;
- busy=true;el('Day').disabled=true;updateExport();
+ if(!count||!await askConfirm('حذف جميع المعاملات المحمّلة من كل التواريخ (العدد '+count+') من حسابك وكل الأجهزة المتزامنة؟ يشمل الحذف المعاملات المنتهية والمخفية بالفلاتر.'+extra+' لا يمكن التراجع عن الحذف.'))return;
+ if(token!==generation||uid!==currentUid||busy||syncing)return;
+ busy=true;updateExport();
  try{
   if(pdfs.length)await records('readwrite',s=>{for(const r of pdfs)s.put(deleted(r))});
-  if(token!==generation||batch!==scope())return;
+  if(token!==generation||uid!==currentUid)return;
   transactions=transactions.filter(t=>!ids.has(t.id));
   selectMode=false;selectedIds.clear();resetJobFilter();clearReport();
   if(ids.size)saveTransactions(true).then(ok=>{if(ok===false&&token===generation)showMapWarning(tr('err_delete_cloud'))});
   renderAll(false);
   await refresh();
-  if(pdfs.length)await pruneOriginals(batch);
- }catch{status('تعذّر إكمال الحذف. راجع معاملات اليوم.')}
+  for(const batch of new Set(pdfs.map(r=>r.batch)))await pruneOriginals(batch);
+ }catch{status('تعذّر إكمال الحذف. راجع المعاملات.')}
  finally{
-  busy=false;el('Day').disabled=false;updateExport();
+  busy=false;updateExport();
   if(token===generation&&(pdfs.length||again))sync();
  }
 };
 el('Clear').onclick=async()=>{
- const initial=scope();
- if(!rows.length||busy||!await askConfirm('حذف كل معاملات PDF ليوم '+el('Day').value+' من حسابك وكل الأجهزة المتزامنة؟'))return;
- if(initial!==scope())return;const old=rows;
- await records('readwrite',s=>{for(const r of old)s.put(deleted(r))});
- await pruneOriginals(initial);clearReport();await refresh();sync();
+ const uid=currentUid,token=generation,old=rows.filter(belongs);
+ if(!old.length||busy||syncing||!await askConfirm('حذف جميع معاملات PDF المحمّلة من كل التواريخ ('+old.length+') من حسابك وكل الأجهزة المتزامنة؟ لا يمكن التراجع.'))return;
+ if(uid!==currentUid||token!==generation||busy||syncing)return;
+ busy=true;updateExport();
+ try{await records('readwrite',s=>{for(const r of old)s.put(deleted(r))});
+  for(const batch of new Set(old.map(r=>r.batch)))await pruneOriginals(batch);
+  if(uid===currentUid&&token===generation){clearReport();await refresh()}
+ }catch{status('تعذّر إكمال الحذف. راجع المعاملات.')}
+ finally{busy=false;updateExport();if(uid===currentUid&&token===generation)sync()}
 };
 function view(on,zoom=true){
  closePlot();
- if(on){if(!layer)layer=L.layerGroup();layer.addTo(map);refresh(zoom).then(sync)}
+ if(on){if(!layer)layer=L.layerGroup();layer.addTo(map);refresh(zoom).then(()=>sync(zoom))}
  else if(layer)map.removeLayer(layer);
 }
 function reset(){
  mapLabels.reset('transactions');mapLabels.reset('survey');mapLabels.dismiss();
  viewer.close();generation++;sequence++;stop=true;rows=[];shown=[];layer?.clearLayers();el('Check').close('skip');
- el('Day').value=day();el('Search').value='';el('List').replaceChildren();el('State').textContent='';clearReport();
- closePlot();if(layer)map.removeLayer(layer);transactions=[];selectMode=false;selectedIds.clear();resetJobFilter();document.getElementById('includePast').checked=false;
+ el('Search').value='';el('List').replaceChildren();el('State').textContent='';clearReport();
+ closePlot();if(layer)map.removeLayer(layer);transactions=[];selectMode=false;selectedIds.clear();resetJobFilter();
 }
 return {view,fit,reset,draw,counts,updateExport,closePlot,editPDF};
 })();
 
 
 function manualJobs(search=false){
- const date=document.getElementById('pdDay').value;
  const q=search?document.getElementById('pdSearch').value.trim().toLowerCase():'';
- const history=document.getElementById('includePast').checked;
- return transactions.filter(t=>(!t.createdAt||t.createdAt===date||history)&&(!q||[t.name,t.notes,t.easting,t.northing].join(' ').toLowerCase().includes(q)));
+ return transactions.filter(t=>!q||[t.name,t.notes,t.easting,t.northing].join(' ').toLowerCase().includes(q));
 }
-function isTodayJob(t){return !t.createdAt||t.createdAt===document.getElementById('pdDay').value}
 function resetJobFilter(){
  activeTab='all';document.getElementById('pdSearch').value='';
 }
@@ -2537,7 +2572,7 @@ function enableToolHints(){
   },true);
  }
 }
-document.getElementById('includePast').onchange=()=>{selectedIds.clear();renderAll()};
+
 document.getElementById('manualEntry').onclick=()=>{
  const form=document.getElementById('advAdd');form.open=!form.open;
  if(form.open){form.scrollIntoView({block:'nearest'});document.getElementById('inpName').focus()}
@@ -2546,7 +2581,7 @@ document.getElementById('computerEntry').onclick=()=>document.getElementById('jo
 document.getElementById('jobFiles').onchange=async e=>{
  const files=Array.from(e.target.files);e.target.value='';
  if(!files.length)return;
- const user=currentUid,day=document.getElementById('pdDay').value;
+ const user=currentUid,day=workDate();
  const info=document.getElementById('pdStatus');
  try{
   const input=[];
@@ -2564,8 +2599,8 @@ document.getElementById('jobFiles').onchange=async e=>{
    }
   }
   if(!input.length)throw Error('لا توجد نقاط في الملف');
-  if(user!==currentUid||day!==document.getElementById('pdDay').value)return;
-  const old=new Set(transactions.filter(isTodayJob).map(t=>JSON.stringify([t.name,t.easting,t.northing])));
+  if(user!==currentUid)return;
+  const old=new Set(transactions.map(t=>JSON.stringify([t.name,t.easting,t.northing])));
   const added=input.filter(t=>{const k=JSON.stringify([t.name,t.easting,t.northing]);if(old.has(k))return false;old.add(k);return true});
   if(added.length){transactions.push(...added);resetJobFilter();await saveTransactions();renderAll()}
   info.textContent='أضيفت '+added.length+' نقطة من الكمبيوتر · مكررة '+(input.length-added.length);
@@ -2832,7 +2867,7 @@ function buildTransaction(name, eVal, nVal, stageVal){
       lng: latlng.lng,
       done: false,
       stage: stage,
-      createdAt: document.getElementById('pdDay').value||todayStr()
+      createdAt: workDate()
     }
   };
 }
@@ -3001,7 +3036,7 @@ document.getElementById('tabDone').addEventListener('click', function(){
 });
 
 document.getElementById('btnMarkAllDone').addEventListener('click', async function(){
-  const targets=transactions.filter(isTodayJob);
+  const targets=transactions.slice();
   if(!targets.length||!await askConfirm(tn('confirm_mark_all',targets.length)))return;
   targets.forEach(t=>t.done=true);
   await saveTransactions();
@@ -3009,7 +3044,7 @@ document.getElementById('btnMarkAllDone').addEventListener('click', async functi
 });
 
 document.getElementById('btnDeleteAll').addEventListener('click', async function(){
-  const ids=new Set(transactions.filter(isTodayJob).map(t=>t.id));
+  const ids=new Set(transactions.map(t=>t.id));
   if(!ids.size||!await askConfirm(tn('confirm_delete_all',ids.size)))return;
   transactions=transactions.filter(t=>!ids.has(t.id));
   selectMode = false;
@@ -4315,19 +4350,19 @@ setInterval(async function(){
 // Workspace navigation uses compact labels and consistent line icons.
 function labelWorkspace(){
  const ar=lang==='ar';
- const labels={viewTabTransactions:['المعاملات','Jobs'],viewTabDrawing:['الرسومات','Drawings'],viewTabSurvey:['الملاحظات','Notes'],pdAdd:['إضافة PDF','Add PDF'],pdExport:['تصدير TXT','Export TXT'],pdSync:['مزامنة','Sync'],pdDeleteDay:['حذف كل المعاملات','Delete all jobs'],pdClear:['حذف PDF اليوم','Clear day PDFs'],pdFit:['عرض النتائج','Show results']};
+ const labels={viewTabTransactions:['المعاملات','Jobs'],viewTabDrawing:['الرسومات','Drawings'],viewTabSurvey:['الملاحظات','Notes'],pdAdd:['إضافة PDF','Add PDF'],pdExport:['تصدير TXT','Export TXT'],pdSync:['مزامنة','Sync'],pdDeleteDay:['حذف كل المعاملات','Delete all jobs'],pdClear:['حذف كل معاملات PDF','Clear all PDFs'],pdFit:['عرض النتائج','Show results']};
  if(ELEVATION_AREAS.length===1)labels['viewTab_'+ELEVATION_AREAS[0].key]=['المناسيب','Levels'];
  for(const [id,pair] of Object.entries(labels)){
   const b=document.getElementById(id);
   if(b)b.textContent=pair[ar?0:1];
  }
  document.getElementById('pdFit').title=labels.pdFit[ar?0:1];
- document.getElementById('pdExport').title=ar?'تصدير كل إحداثيات يوم العمل':'Export all points for this date';
- document.querySelector('#pdfView .pdRow strong').textContent=ar?'معاملات اليوم':'Daily jobs';
+ document.getElementById('pdExport').title=ar?'تصدير كل الإحداثيات':'Export all points';
+ document.querySelector('#pdfView .pdRow strong').textContent=ar?'كل المعاملات':'All jobs';
  document.getElementById('pdSearch').placeholder=ar?'القطعة، المالك، المقاول أو الهاتف':'Plot, owner, contractor or phone';
  document.getElementById('pdfView').dir=ar?'rtl':'ltr';
  document.getElementById('gridBar').title=ar?'إحداثيات مركز الخريطة بالمتر':'Map centre coordinates in metres';
- document.querySelector('.syncHint').textContent=ar?'ملف TXT يشمل جميع نقاط التاريخ المختار. تُحفظ ملفات PDF الأصلية في هذا المتصفح فقط.':'TXT includes all points for the selected day. Original PDFs stay in this browser.';
+ document.querySelector('.syncHint').textContent=ar?'ملف TXT يشمل جميع المعاملات. تُحفظ ملفات PDF الأصلية في هذا المتصفح فقط.':'TXT includes all jobs. Original PDFs stay in this browser.';
  document.getElementById('manualEntry').textContent=ar?'＋ يدوي':'+ Manual';
  document.querySelector('#computerEntry span').textContent=ar?'من الكمبيوتر':'From file';
  const toggle=document.getElementById('btnToggleMap');
